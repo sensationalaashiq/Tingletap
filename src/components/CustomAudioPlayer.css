@@ -758,7 +758,7 @@ html.dark-mode .chat-feed .compact-audio-player,
 }
 
 /* Placeholder fix */
-.input-container input::placeholder { color: #000 !important; }
+.input-container input::placeholder { color: var(--input-placeholder, #64748b) !important; }
 
 /* ═══════════════════════════════════════════════════════════
    NUCLEAR TEXT FIX — covers every theme, every context.

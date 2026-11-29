@@ -777,10 +777,10 @@ const GroupDmWindow = ({
             )}
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div className="tt-gdm-title">
               {liveGroup.name}
             </div>
-            <div style={{ fontSize: 10.5, opacity: 0.9 }}>
+            <div className="tt-gdm-sub">
               {(liveGroup.memberUids || []).length} members
             </div>
           </div>
@@ -794,26 +794,14 @@ const GroupDmWindow = ({
             title={viewMode === 'chat' ? 'Group Members & Settings' : 'Back to Chat'}
           >
             {viewMode === 'chat' ? (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                <defs>
-                  <linearGradient id="gdmGearG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#4f46e5" />
-                    <stop offset="100%" stopColor="#ec4899" />
-                  </linearGradient>
-                </defs>
-                <circle cx="12" cy="12" r="3.1" fill="url(#gdmGearG)" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" stroke="url(#gdmGearG)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ width: 15, height: 15, display: 'block' }}>
+                <circle cx="12" cy="12" r="3.1" fill="#ec4899" style={{ fill: '#ec4899' }} />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" stroke="#4f46e5" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: '#4f46e5', fill: 'none' }} />
               </svg>
             ) : (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                <defs>
-                  <linearGradient id="gdmChatBackG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#06b6d4" />
-                    <stop offset="100%" stopColor="#6366f1" />
-                  </linearGradient>
-                </defs>
-                <path d="M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="url(#gdmChatBackG)" />
-                <path d="M8 8.5h8M8 12h5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style={{ width: 15, height: 15, display: 'block' }}>
+                <path d="M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="#6366f1" style={{ fill: '#6366f1' }} />
+                <path d="M8 8.5h8M8 12h5" stroke="#fde047" strokeWidth="2" strokeLinecap="round" style={{ stroke: '#fde047', fill: 'none' }} />
               </svg>
             )}
           </button>
@@ -825,14 +813,8 @@ const GroupDmWindow = ({
             title="Minimize"
             aria-label="Minimize Group DM"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <defs>
-                <linearGradient id="gdmMinG" x1="4" y1="12" x2="20" y2="12" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#0284c7" />
-                  <stop offset="100%" stopColor="#7c3aed" />
-                </linearGradient>
-              </defs>
-              <line x1="5" y1="13" x2="19" y2="13" stroke="url(#gdmMinG)" strokeWidth="2.8" strokeLinecap="round" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ width: 14, height: 14, display: 'block' }}>
+              <line x1="5" y1="13" x2="19" y2="13" stroke="#6d28d9" strokeWidth="2.8" strokeLinecap="round" style={{ stroke: '#6d28d9', fill: 'none' }} />
             </svg>
           </button>
 
@@ -843,15 +825,9 @@ const GroupDmWindow = ({
             title="Close"
             aria-label="Close Group DM"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <defs>
-                <linearGradient id="gdmCloseG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#ef4444" />
-                  <stop offset="100%" stopColor="#ec4899" />
-                </linearGradient>
-              </defs>
-              <line x1="18" y1="6" x2="6" y2="18" stroke="url(#gdmCloseG)" strokeWidth="2.7" strokeLinecap="round" />
-              <line x1="6" y1="6" x2="18" y2="18" stroke="url(#gdmCloseG)" strokeWidth="2.7" strokeLinecap="round" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ width: 14, height: 14, display: 'block' }}>
+              <line x1="18" y1="6" x2="6" y2="18" stroke="#e11d48" strokeWidth="2.7" strokeLinecap="round" style={{ stroke: '#e11d48', fill: 'none' }} />
+              <line x1="6" y1="6" x2="18" y2="18" stroke="#e11d48" strokeWidth="2.7" strokeLinecap="round" style={{ stroke: '#e11d48', fill: 'none' }} />
             </svg>
           </button>
         </div>
@@ -860,15 +836,9 @@ const GroupDmWindow = ({
       {/* Pinned Message Banner */}
       {viewMode === 'chat' && liveGroup.pinnedMessage && (
         <div className="tt-gdm-pinned">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: 1 }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
-              <defs>
-                <linearGradient id="gdmPinBarG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#f59e0b" />
-                  <stop offset="100%" stopColor="#ec4899" />
-                </linearGradient>
-              </defs>
-              <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" fill="url(#gdmPinBarG)" />
+          <div className="tt-gdm-pinned-text">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, width: 13, height: 13 }}>
+              <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" fill="#f59e0b" style={{ fill: '#f59e0b' }} />
             </svg>
             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               <strong>{liveGroup.pinnedMessage.senderName}:</strong> {liveGroup.pinnedMessage.text}
@@ -876,8 +846,8 @@ const GroupDmWindow = ({
           </div>
           <button
             type="button"
+            className="tt-gdm-unpin-btn"
             onClick={() => handlePinMsg(null)}
-            style={{ border: 'none', background: 'rgba(236, 72, 153, 0.14)', borderRadius: 6, padding: '2px 7px', color: '#db2777', fontSize: 10.5, fontWeight: 800, cursor: 'pointer', flexShrink: 0 }}
           >
             Unpin
           </button>
@@ -1075,28 +1045,28 @@ const GroupDmWindow = ({
                       )}
                       <div className="tt-gdm-bubble">
                         {!isOwn && (
-                          <div style={{ fontSize: 10.5, fontWeight: 800, color: '#7c3aed', marginBottom: 2 }}>
+                          <div className="tt-gdm-sender">
                             {memberProfiles[m.senderId]?.displayName || m.senderName || 'Member'}
                           </div>
                         )}
                         {m.replyTo && (
-                          <div style={{ fontSize: 10.5, padding: '4px 7px', borderLeft: '2.5px solid #ec4899', background: isOwn ? 'rgba(255,255,255,0.16)' : 'rgba(139,92,246,0.1)', borderRadius: 6, marginBottom: 5 }}>
+                          <div className={`tt-gdm-reply-quote${isOwn ? ' own' : ''}`}>
                             {m.replyTo.mode === 'all' && (
-                              <span style={{ display: 'inline-block', fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 4, background: '#ec4899', color: '#fff', marginRight: 5 }}>
+                              <span className="tt-gdm-reply-all-pill">
                                 REPLY ALL
                               </span>
                             )}
                             <strong>{m.replyTo.senderName}:</strong> {m.replyTo.text}
                           </div>
                         )}
-                        {m.imageUrl && <PremiumImageMessage src={m.imageUrl} alt="Group attachment" />}
-                        {m.audioUrl && <CustomAudioPlayer src={m.audioUrl} />}
+                        {m.imageUrl && <PremiumImageMessage imageUrl={m.imageUrl} imageFileName={m.fileName || 'Group image'} compact />}
+                        {m.audioUrl && <CustomAudioPlayer audioUrl={m.audioUrl} audioFileName={m.fileName || 'Voice note'} />}
                         {m.fileUrl && (
-                          <a href={m.fileUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, fontWeight: 700, textDecoration: 'underline', color: 'inherit' }}>
+                          <a href={m.fileUrl} target="_blank" rel="noopener noreferrer" className="tt-gdm-file-link">
                             {m.fileName || 'Download File'}
                           </a>
                         )}
-                        {m.text && <div>{renderMessageTextWithMentions(m.text)}</div>}
+                        {m.text && <div className="tt-gdm-text">{renderMessageTextWithMentions(m.text)}</div>}
 
                         <div className="tt-gdm-msg-actions">
                           <button
@@ -1105,9 +1075,9 @@ const GroupDmWindow = ({
                             onClick={() => setReplyState({ message: m, mode: 'single' })}
                             title="Reply to sender"
                           >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                              <path d="M9 14L4 9l5-5" stroke="#0284c7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5V20" stroke="#38bdf8" strokeWidth="2.4" strokeLinecap="round" />
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ width: 11, height: 11, display: 'block' }}>
+                              <path d="M9 14L4 9l5-5" stroke="#0284c7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: '#0284c7', fill: 'none' }} />
+                              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5V20" stroke="#38bdf8" strokeWidth="2.4" strokeLinecap="round" style={{ stroke: '#38bdf8', fill: 'none' }} />
                             </svg>
                             <span>Reply</span>
                           </button>
@@ -1118,9 +1088,9 @@ const GroupDmWindow = ({
                             onClick={() => setReplyState({ message: m, mode: 'all' })}
                             title="Reply to everyone in this group"
                           >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                              <path d="M7 14L2 9l5-5M12 14L7 9l5-5" stroke="#ec4899" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-                              <path d="M7 9h8a6 6 0 0 1 6 6v5" stroke="#8b5cf6" strokeWidth="2.3" strokeLinecap="round" />
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ width: 11, height: 11, display: 'block' }}>
+                              <path d="M7 14L2 9l5-5M12 14L7 9l5-5" stroke="#ec4899" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: '#ec4899', fill: 'none' }} />
+                              <path d="M7 9h8a6 6 0 0 1 6 6v5" stroke="#8b5cf6" strokeWidth="2.3" strokeLinecap="round" style={{ stroke: '#8b5cf6', fill: 'none' }} />
                             </svg>
                             <span>Reply All</span>
                           </button>
@@ -1131,8 +1101,8 @@ const GroupDmWindow = ({
                             onClick={() => handlePinMsg(m)}
                             title={isPinned ? 'Unpin message' : 'Pin message'}
                           >
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                              <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" fill={isPinned ? '#ec4899' : '#f59e0b'} />
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ width: 11, height: 11, display: 'block' }}>
+                              <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" fill={isPinned ? '#ec4899' : '#f59e0b'} style={{ fill: isPinned ? '#ec4899' : '#f59e0b' }} />
                             </svg>
                             <span>{isPinned ? 'Unpin' : 'Pin'}</span>
                           </button>
@@ -1144,8 +1114,8 @@ const GroupDmWindow = ({
                               onClick={() => handleDeleteMsg(m)}
                               title="Delete message"
                             >
-                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
-                                <path d="M3 6h18M19 6l-1 14H6L5 6M9 6V4h6v2" stroke="#ef4444" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{ width: 11, height: 11, display: 'block' }}>
+                                <path d="M3 6h18M19 6l-1 14H6L5 6M9 6V4h6v2" stroke="#ef4444" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: '#ef4444', fill: 'none' }} />
                               </svg>
                               <span>Delete</span>
                             </button>
@@ -1161,7 +1131,7 @@ const GroupDmWindow = ({
 
           {/* Typing Bar */}
           {typingUids.length > 0 && (
-            <div style={{ padding: '2px 12px 4px', fontSize: 11, fontWeight: 600, color: '#8b5cf6' }}>
+            <div className="tt-gdm-typing">
               {typingUids.slice(0, 2).join(', ')} {typingUids.length === 1 ? 'is' : 'are'} typing...
             </div>
           )}
@@ -1188,13 +1158,15 @@ const GroupDmWindow = ({
             )}
 
             {replyState?.message && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px', borderRadius: 8, background: 'rgba(139, 92, 246, 0.14)', fontSize: 11 }}>
+              <div className="tt-gdm-reply-preview">
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {replyState.mode === 'all' ? 'Replying to All · ' : 'Replying to '}
                   <strong>{replyState.message.senderName}</strong>
                 </span>
-                <button type="button" onClick={() => setReplyState(null)} style={{ border: 'none', background: 'none', color: '#ef4444', fontWeight: 800, cursor: 'pointer' }}>
-                  ×
+                <button type="button" className="tt-gdm-reply-cancel" onClick={() => setReplyState(null)} aria-label="Cancel reply">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+                    <path d="M18 6L6 18M6 6l12 12" stroke="#ef4444" strokeWidth="2.8" strokeLinecap="round" style={{ stroke: '#ef4444', fill: 'none' }} />
+                  </svg>
                 </button>
               </div>
             )}
@@ -1352,18 +1324,18 @@ const GroupDmWindow = ({
                   onClick={() => setIsAttachOpen((v) => !v)}
                   title="Attachments"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231.8828 202.3201" width="19" height="19">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 231.8828 202.3201" width="19" height="19" style={{ width: 19, height: 19, display: 'block' }}>
                     <g>
-                      <path fill="#5CB0FF" d="M118.7695,98.3201c24.2617,0,44-19.7383,44-44s-19.7383-44-44-44s-44,19.7383-44,44 S94.5078,98.3201,118.7695,98.3201z M90.7695,50.3201h24v-24c0-2.209,1.7891-4,4-4s4,1.791,4,4v24h24c2.2109,0,4,1.791,4,4 s-1.7891,4-4,4h-24v24c0,2.209-1.7891,4-4,4s-4-1.791-4-4v-24h-24c-2.2109,0-4-1.791-4-4S88.5586,50.3201,90.7695,50.3201z" />
-                      <path fill="#1C71DA" d="M8,162.4509c0-17.5742,14.3086-31.8711,31.8984-31.8711h80.0859c17.5898,0,31.8984,14.2969,31.8984,31.8711 v4h8v-4c0-21.9844-17.8984-39.8711-39.8984-39.8711H39.8984c-22,0-39.8984,17.8867-39.8984,39.8711 s17.8984,39.8691,39.8984,39.8691h31.0039v-8H39.8984C22.3086,194.3201,8,180.0232,8,162.4509z" />
-                      <path fill="#1C71DA" d="M191.9844,122.5798h-31.0039v8h31.0039c17.5898,0,31.8984,14.2969,31.8984,31.8691 c0,17.5742-14.3086,31.8711-31.8984,31.8711h-80.0859C94.3086,194.3201,80,180.0232,80,162.449v-4h-8v4 c0,21.9844,17.8984,39.8711,39.8984,39.8711h80.0859c22,0,39.8984-17.8867,39.8984-39.8711S213.9844,122.5798,191.9844,122.5798z" />
-                      <path fill="#1C71DA" d="M118.7695,106.3201c28.6719,0,52-23.3262,52-52s-23.3281-52-52-52s-52,23.3262-52,52 S90.0977,106.3201,118.7695,106.3201z M118.7695,10.3201c24.2617,0,44,19.7383,44,44s-19.7383,44-44,44s-44-19.7383-44-44 S94.5078,10.3201,118.7695,10.3201z" />
-                      <path fill="#FFFFFF" d="M90.7695,58.3201h24v24c0,2.209,1.7891,4,4,4s4-1.791,4-4v-24h24c2.2109,0,4-1.791,4-4s-1.7891-4-4-4h-24 v-24c0-2.209-1.7891-4-4-4s-4,1.791-4,4v24h-24c-2.2109,0-4,1.791-4,4S88.5586,58.3201,90.7695,58.3201z" />
+                      <path fill="#5CB0FF" style={{ fill: '#5CB0FF' }} d="M118.7695,98.3201c24.2617,0,44-19.7383,44-44s-19.7383-44-44-44s-44,19.7383-44,44 S94.5078,98.3201,118.7695,98.3201z M90.7695,50.3201h24v-24c0-2.209,1.7891-4,4-4s4,1.791,4,4v24h24c2.2109,0,4,1.791,4,4 s-1.7891,4-4,4h-24v24c0,2.209-1.7891,4-4,4s-4-1.791-4-4v-24h-24c-2.2109,0-4-1.791-4-4S88.5586,50.3201,90.7695,50.3201z" />
+                      <path fill="#1C71DA" style={{ fill: '#1C71DA' }} d="M8,162.4509c0-17.5742,14.3086-31.8711,31.8984-31.8711h80.0859c17.5898,0,31.8984,14.2969,31.8984,31.8711 v4h8v-4c0-21.9844-17.8984-39.8711-39.8984-39.8711H39.8984c-22,0-39.8984,17.8867-39.8984,39.8711 s17.8984,39.8691,39.8984,39.8691h31.0039v-8H39.8984C22.3086,194.3201,8,180.0232,8,162.4509z" />
+                      <path fill="#1C71DA" style={{ fill: '#1C71DA' }} d="M191.9844,122.5798h-31.0039v8h31.0039c17.5898,0,31.8984,14.2969,31.8984,31.8691 c0,17.5742-14.3086,31.8711-31.8984,31.8711h-80.0859C94.3086,194.3201,80,180.0232,80,162.449v-4h-8v4 c0,21.9844,17.8984,39.8711,39.8984,39.8711h80.0859c22,0,39.8984-17.8867,39.8984-39.8711S213.9844,122.5798,191.9844,122.5798z" />
+                      <path fill="#1C71DA" style={{ fill: '#1C71DA' }} d="M118.7695,106.3201c28.6719,0,52-23.3262,52-52s-23.3281-52-52-52s-52,23.3262-52,52 S90.0977,106.3201,118.7695,106.3201z M118.7695,10.3201c24.2617,0,44,19.7383,44,44s-19.7383,44-44,44s-44-19.7383-44-44 S94.5078,10.3201,118.7695,10.3201z" />
+                      <path fill="#FFFFFF" style={{ fill: '#FFFFFF' }} d="M90.7695,58.3201h24v24c0,2.209,1.7891,4,4,4s4-1.791,4-4v-24h24c2.2109,0,4-1.791,4-4s-1.7891-4-4-4h-24 v-24c0-2.209-1.7891-4-4-4s-4,1.791-4,4v24h-24c-2.2109,0-4,1.791-4,4S88.5586,58.3201,90.7695,58.3201z" />
                     </g>
-                    <path fill="#FF5D5D" d="M199.0215,22.1438c-1.0234,0-2.0469-0.3906-2.8281-1.1714c-1.5625-1.5625-1.5625-4.0952,0-5.6572 l14.1426-14.1421c1.5605-1.5615,4.0938-1.5615,5.6562,0c1.5625,1.5625,1.5625,4.0952,0,5.6572l-14.1426,14.1421 C201.0693,21.7532,200.0449,22.1438,199.0215,22.1438z" />
-                    <path fill="#FF5D5D" d="M213.1641,22.1423c-1.0234,0-2.0479-0.3906-2.8281-1.1714L196.1934,6.8284 c-1.5625-1.5625-1.5625-4.0947,0-5.6572c1.5605-1.5615,4.0957-1.5615,5.6562,0l14.1426,14.1426 c1.5625,1.5625,1.5625,4.0947,0,5.6572C215.2119,21.7517,214.1875,22.1423,213.1641,22.1423z" />
-                    <path fill="#00D40B" d="M205.0215,122.1438c-7.7197,0-14-6.2803-14-14s6.2803-14,14-14s14,6.2803,14,14 S212.7412,122.1438,205.0215,122.1438z M205.0215,102.1438c-3.3086,0-6,2.6914-6,6s2.6914,6,6,6s6-2.6914,6-6 S208.3301,102.1438,205.0215,102.1438z" />
-                    <path fill="#FFC504" d="M22.3359,112.7693c-1.0234,0-2.0469-0.3906-2.8281-1.1714L8.1934,100.2844 c-0.75-0.75-1.1719-1.7676-1.1719-2.8286s0.4219-2.0786,1.1719-2.8286l11.3145-11.3135c1.5625-1.5615,4.0938-1.5615,5.6562,0 l11.3135,11.3135c1.5625,1.5625,1.5625,4.0947,0,5.6572l-11.3135,11.3135C24.3838,112.3787,23.3594,112.7693,22.3359,112.7693z M16.6787,97.4558l5.6572,5.6567l5.6562-5.6567l-5.6562-5.6567L16.6787,97.4558z" />
+                    <path fill="#FF5D5D" style={{ fill: '#FF5D5D' }} d="M199.0215,22.1438c-1.0234,0-2.0469-0.3906-2.8281-1.1714c-1.5625-1.5625-1.5625-4.0952,0-5.6572 l14.1426-14.1421c1.5605-1.5615,4.0938-1.5615,5.6562,0c1.5625,1.5625,1.5625,4.0952,0,5.6572l-14.1426,14.1421 C201.0693,21.7532,200.0449,22.1438,199.0215,22.1438z" />
+                    <path fill="#FF5D5D" style={{ fill: '#FF5D5D' }} d="M213.1641,22.1423c-1.0234,0-2.0479-0.3906-2.8281-1.1714L196.1934,6.8284 c-1.5625-1.5625-1.5625-4.0947,0-5.6572c1.5605-1.5615,4.0957-1.5615,5.6562,0l14.1426,14.1426 c1.5625,1.5625,1.5625,4.0947,0,5.6572C215.2119,21.7517,214.1875,22.1423,213.1641,22.1423z" />
+                    <path fill="#00D40B" style={{ fill: '#00D40B' }} d="M205.0215,122.1438c-7.7197,0-14-6.2803-14-14s6.2803-14,14-14s14,6.2803,14,14 S212.7412,122.1438,205.0215,122.1438z M205.0215,102.1438c-3.3086,0-6,2.6914-6,6s2.6914,6,6,6s6-2.6914,6-6 S208.3301,102.1438,205.0215,102.1438z" />
+                    <path fill="#FFC504" style={{ fill: '#FFC504' }} d="M22.3359,112.7693c-1.0234,0-2.0469-0.3906-2.8281-1.1714L8.1934,100.2844 c-0.75-0.75-1.1719-1.7676-1.1719-2.8286s0.4219-2.0786,1.1719-2.8286l11.3145-11.3135c1.5625-1.5615,4.0938-1.5615,5.6562,0 l11.3135,11.3135c1.5625,1.5625,1.5625,4.0947,0,5.6572l-11.3135,11.3135C24.3838,112.3787,23.3594,112.7693,22.3359,112.7693z M16.6787,97.4558l5.6572,5.6567l5.6562-5.6567l-5.6562-5.6567L16.6787,97.4558z" />
                   </svg>
                 </button>
 
@@ -1378,19 +1350,10 @@ const GroupDmWindow = ({
                       }}
                       title="Send Picture or File"
                     >
-                      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
-                        <defs>
-                          <linearGradient id="linear-gradient-gdm" gradientUnits="userSpaceOnUse" x1="43.585" x2="67.615" y1="73.878" y2="49.848">
-                            <stop offset="0" stopColor="#e6dee9" />
-                            <stop offset="1" stopColor="#fdcbf1" />
-                          </linearGradient>
-                          <linearGradient id="New_Gradient_Swatch_9_gdm" gradientUnits="userSpaceOnUse" x1="5.016" x2="94.984" y1="50" y2="50">
-                            <stop offset="0" stopColor="#ba0089" />
-                            <stop offset="1" stopColor="#2e3192" />
-                          </linearGradient>
-                        </defs>
-                        <path d="m53.889 74.853c0 2.134-1.73 3.864-3.864 3.864s-3.864-1.73-3.864-3.864 1.73-3.864 3.864-3.864 3.864 1.73 3.864 3.864zm11.996 8.778h1.797v-10.238h-1.797c-1.52 0-2.751 1.232-2.751 2.751v4.735c0 1.52 1.232 2.751 2.751 2.751zm-1.239-35.423-14.621-11.027-14.621 11.027 5.158 4.072h29.486z" fill="url(#linear-gradient-gdm)" />
-                        <path d="m21.271 58.542c0 .561-.455 1.015-1.015 1.015h-7.07c-.561 0-1.015-.455-1.015-1.015s.455-1.015 1.015-1.015h7.07c.561 0 1.015.455 1.015 1.015zm-11.196-1.015c-.561 0-1.015.455-1.015 1.015s.455 1.015 1.015 1.015 1.015-.455 1.015-1.015-.455-1.015-1.015-1.015zm10.181 3.49h-7.07c-.561 0-1.015.455-1.015 1.015s.455 1.015 1.015 1.015h7.07c.561 0 1.015-.455 1.015-1.015s-.455-1.015-1.015-1.015zm-10.181 0c-.561 0-1.015.455-1.015 1.015s.455 1.015 1.015 1.015 1.015-.455 1.015-1.015-.455-1.015-1.015-1.015zm10.181 3.49h-7.07c-.561 0-1.015.455-1.015 1.015s.455 1.015 1.015 1.015h7.07c.561 0 1.015-.455 1.015-1.015s-.455-1.015-1.015-1.015zm-10.181 0c-.561 0-1.015.455-1.015 1.015s.455 1.015 1.015 1.015 1.015-.455 1.015-1.015-.455-1.015-1.015-1.015zm84.909-46.094v46.899c0 3.882-3.158 7.041-7.041 7.041h-19.286v12.579c0 2.039-1.659 3.697-3.698 3.697h-29.918c-2.039 0-3.698-1.659-3.698-3.697v-12.579h-19.286c-3.883 0-7.041-3.159-7.041-7.041v-46.899c0-3.882 3.158-7.041 7.041-7.041h75.886c3.883 0 7.041 3.159 7.041 7.041zm-28.327 66.519v-.133h-.797c-2.068 0-3.752-1.683-3.752-3.751v-4.735c0-2.068 1.684-3.751 3.752-3.751h.797v-3.383c0-.936-.762-1.698-1.698-1.698h-6.491c-.418 0-.792-.26-.938-.652l-1.197-3.223c-.354-.95-1.271-1.588-2.285-1.588h-8.096c-1.014 0-1.932.638-2.285 1.588l-1.197 3.222c-.146.392-.52.652-.938.652h-6.491c-.937 0-1.698.762-1.698 1.698v15.754c0 .936.762 1.697 1.698 1.697h29.918c.937 0 1.698-.761 1.698-1.697zm0-10.371h-.797c-.966 0-1.752.786-1.752 1.751v4.735c0 .966.786 1.751 1.752 1.751h.797v-8.238zm26.327-56.147c0-2.78-2.262-5.041-5.041-5.041h-75.886c-2.779 0-5.041 2.261-5.041 5.041v46.899c0 2.78 2.262 5.041 5.041 5.041h19.286v-1.176c0-2.039 1.659-3.698 3.698-3.698h5.796l.955-2.571c.644-1.73 2.315-2.892 4.16-2.892h8.096c1.845 0 3.517 1.162 4.16 2.891l.955 2.571h5.796c2.039 0 3.698 1.659 3.698 3.698v1.176h19.286c2.779 0 5.041-2.261 5.041-5.041v-46.899zm-2.06 1.974v28.104c0 2.73-2.222 4.952-4.952 4.952h-71.945c-2.73 0-4.952-2.221-4.952-4.952v-28.105c0-2.73 2.222-4.952 4.952-4.952h71.946c2.73 0 4.952 2.221 4.952 4.952zm-63.353 23.108-10.069 7.946h20.148l-.013-.01zm13.294 7.936.013.011h26.15l-17.028-12.841-12.984 9.792zm41.633.011-10.007-.292c.391-.391.391-1.024 0-1.415l-.739-.74z" fill="url(#New_Gradient_Swatch_9_gdm)" />
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" style={{ width: 20, height: 20, display: 'block' }}>
+                        <rect x="2.5" y="4" width="19" height="16" rx="3.5" fill="#ec4899" style={{ fill: '#ec4899' }} />
+                        <circle cx="8.5" cy="9.5" r="1.9" fill="#fde047" style={{ fill: '#fde047' }} />
+                        <path d="M5 17l4.5-4.5 3.3 3.1 2.7-2.6L19.5 17H5z" fill="#fbcfe8" style={{ fill: '#fbcfe8' }} />
                       </svg>
                     </button>
 
@@ -1403,14 +1366,10 @@ const GroupDmWindow = ({
                       }}
                       title="Send Audio"
                     >
-                      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
-                        <defs>
-                          <linearGradient id="GradientFill_1_gdm" gradientUnits="userSpaceOnUse" x1="255.999" x2="256.001" y1="512" y2="-.006">
-                            <stop offset="0" stopColor="#6c54a3" />
-                            <stop offset="1" stopColor="#00b1d2" />
-                          </linearGradient>
-                        </defs>
-                        <path d="m195.638 92.371a60.365 60.365 0 1 1 120.73 0v161.086a60.365 60.365 0 1 1 -120.73 0zm60.362 253.456a92.762 92.762 0 0 0 92.37-92.37v-161.086a92.363 92.363 0 0 0 -184.725 0v161.086a92.748 92.748 0 0 0 92.355 92.37zm38.269 127v7.173h-76.542v-7.17a.4.4 0 0 1 .314-.314h75.917a.388.388 0 0 1 .307.314zm112.49-219.37a16 16 0 1 0 -32 0 118.759 118.759 0 1 1 -237.518 0 16 16 0 1 0 -32 0c0 77.732 59.129 141.9 134.761 149.914v37.148h-21.96a32.348 32.348 0 0 0 -32.312 32.311v23.17a16.009 16.009 0 0 0 16 16h108.538a16.009 16.009 0 0 0 16-16v-23.17a32.339 32.339 0 0 0 -32.312-32.311h-21.956v-37.148c75.644-8.016 134.759-72.182 134.759-149.914z" fill="url(#GradientFill_1_gdm)" fillRule="evenodd" />
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" style={{ width: 20, height: 20, display: 'block' }}>
+                        <rect x="9" y="2.5" width="6" height="11" rx="3" fill="#06b6d4" style={{ fill: '#06b6d4' }} />
+                        <path d="M5.5 10.5a6.5 6.5 0 0 0 13 0" stroke="#7c3aed" strokeWidth="2.2" strokeLinecap="round" style={{ stroke: '#7c3aed', fill: 'none' }} />
+                        <path d="M12 17v4M8.5 21h7" stroke="#6366f1" strokeWidth="2.2" strokeLinecap="round" style={{ stroke: '#6366f1', fill: 'none' }} />
                       </svg>
                     </button>
                   </div>
@@ -1421,7 +1380,7 @@ const GroupDmWindow = ({
 
               <input
                 type="text"
-                className="tt-modal-input"
+                className="tt-modal-input tt-gdm-input"
                 style={{ height: 34, flex: 1 }}
                 value={text}
                 onChange={(e) => {
@@ -1441,11 +1400,11 @@ const GroupDmWindow = ({
                 disabled={sending || !text.trim()}
                 title="Send message"
               >
-                <svg viewBox="0 0 512.019 512.019" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
+                <svg viewBox="0 0 512.019 512.019" xmlns="http://www.w3.org/2000/svg" width="17" height="17" style={{ width: 17, height: 17, display: 'block' }}>
                   <g>
-                    <path d="m242.532 355.703 168.472 85.314c.021-.147 59.984-430.889 60-431l-12.56 17.699z" fill="#e2c4ff" />
-                    <path d="m41.003 231.017 150 80 267.44-283.301 12.56-17.699c-49.879 25.251-143.984 73.988-430 221z" fill="#e2c4ff" />
-                    <path d="m466.431 1.123-430 221c-7.049 3.622-7.27 13.644-.389 17.577l134.961 77.121v185.195c0 8.386 9.643 12.936 16.135 7.896l132.857-103.221 86.535 43.27c6.115 3.055 13.434-.795 14.377-7.566l60-431c1.114-8.003-7.275-13.974-14.476-10.272zm-257.019 466.162 46.09-92.838 44.662 22.331zm193.607-41.44-147.544-73.771c-4.915-2.461-10.954-.487-13.429 4.498l-51.043 102.815v-148.37c0-3.588-1.924-6.901-5.039-8.682l-123.99-70.852 396.469-203.767z" fill="#020288" />
+                    <path d="m242.532 355.703 168.472 85.314c.021-.147 59.984-430.889 60-431l-12.56 17.699z" fill="#e2c4ff" style={{ fill: '#e2c4ff' }} />
+                    <path d="m41.003 231.017 150 80 267.44-283.301 12.56-17.699c-49.879 25.251-143.984 73.988-430 221z" fill="#e2c4ff" style={{ fill: '#e2c4ff' }} />
+                    <path d="m466.431 1.123-430 221c-7.049 3.622-7.27 13.644-.389 17.577l134.961 77.121v185.195c0 8.386 9.643 12.936 16.135 7.896l132.857-103.221 86.535 43.27c6.115 3.055 13.434-.795 14.377-7.566l60-431c1.114-8.003-7.275-13.974-14.476-10.272zm-257.019 466.162 46.09-92.838 44.662 22.331zm193.607-41.44-147.544-73.771c-4.915-2.461-10.954-.487-13.429 4.498l-51.043 102.815v-148.37c0-3.588-1.924-6.901-5.039-8.682l-123.99-70.852 396.469-203.767z" fill="#4f46e5" style={{ fill: '#4f46e5' }} />
                   </g>
                 </svg>
               </button>

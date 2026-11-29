@@ -27,7 +27,6 @@ import {
   SearchLensIcon,
   BackArrowIcon,
   SendPaperPlaneIcon,
-  PaletteCanvasIcon,
   LockShieldIcon,
 } from '../icons/LuxuryModuleIcons';
 import './FloatingActivityLauncher.css';
@@ -86,16 +85,6 @@ const arcPath = (cx, cy, r, startA, endA) => {
 
 const PICKER_ITEMS = [
   {
-    id: 'scribble',
-    title: 'Create & Draw',
-    subtitle: 'Smooth live canvas, letter hints & exact word guess',
-    badge: 'All Players',
-    accent: '#ec4899',
-    Icon: PaletteCanvasIcon,
-    isFeatured: true,
-    alwaysUnlocked: true,
-  },
-  {
     id: 'poll',
     title: 'Live Quick Poll',
     subtitle: 'Real-time vote bars & voter names',
@@ -144,8 +133,6 @@ const FloatingActivityLauncher = ({
   pickerOpen = false,
   onClosePicker,
   canLaunchActivities = true,
-  onOpenScribble,
-  scribbleActive = false,
 }) => {
   const [activeCreator, setActiveCreator] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -227,14 +214,8 @@ const FloatingActivityLauncher = ({
 
   const openCreator = (type) => {
     if (onClosePicker) onClosePicker();
-    if (type === 'scribble') {
-      if (typeof onOpenScribble === 'function') {
-        onOpenScribble();
-      }
-      return;
-    }
     if (!canLaunchActivities) {
-      pt.info('Ask an Owner to unlock Polls & Mini-Game creation — Create & Draw is open for everyone!');
+      pt.info('Ask an Owner to unlock Polls & Mini-Game creation!');
       return;
     }
     if (isMuted) {
@@ -595,15 +576,15 @@ const FloatingActivityLauncher = ({
               </div>
 
               <div className="hp-act-picker-grid">
-                {PICKER_ITEMS.map((item) => {
+                {PICKER_ITEMS.map((item, idx) => {
                   const IconComp = item.Icon;
-                  const isLockedItem = !item.alwaysUnlocked && !canLaunchActivities;
-                  const badgeLabel = item.id === 'scribble' && scribbleActive ? 'Live Now' : item.badge;
+                  const isLockedItem = !canLaunchActivities;
+                  const isHeroSpan = idx === 0;
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      className={`hp-activity-card-btn${item.isFeatured ? ' is-featured' : ''}${isLockedItem ? ' is-locked-card' : ''}${item.id === 'scribble' && scribbleActive ? ' is-live-scribble' : ''}`}
+                      className={`hp-activity-card-btn${isHeroSpan ? ' is-featured' : ''}${isLockedItem ? ' is-locked-card' : ''}`}
                       style={{ '--item-accent': item.accent }}
                       onClick={() => openCreator(item.id)}
                     >
@@ -613,14 +594,14 @@ const FloatingActivityLauncher = ({
                       <span className="hp-activity-pop-label">
                         <span className="hp-activity-title-row">
                           <strong>{item.title}</strong>
-                          <span className={`hp-activity-count-meta${item.id === 'scribble' && scribbleActive ? ' is-live' : ''}`}>
+                          <span className="hp-activity-count-meta">
                             {isLockedItem ? (
                               <span className="hp-activity-lock-chip">
                                 <LockShieldIcon size={10} color="currentColor" />
                                 <span>Owner Lock</span>
                               </span>
                             ) : (
-                              badgeLabel
+                              item.badge
                             )}
                           </span>
                         </span>

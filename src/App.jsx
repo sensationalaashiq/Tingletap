@@ -534,12 +534,15 @@ function App() {
         const userStatusRef = ref(rtdb, `/status/${currentUser.uid}`);
         const unsubscribeConnected = onValue(ref(rtdb, '.info/connected'), (snapshot) => {
             if (snapshot.val() === false) return;
-            const inChatRoom = typeof window !== 'undefined' && /^\/(room|r)\//.test(window.location.pathname);
-            const onlineData = inChatRoom
-              ? { state: 'online', last_changed: serverTimestamp() }
-              : { state: 'online', currentRoomId: null, last_changed: serverTimestamp() };
             onDisconnect(userStatusRef).update({ state: 'offline', currentRoomId: null, last_changed: serverTimestamp() })
-                .then(() => update(userStatusRef, onlineData));
+                .then(() => {
+                    const inChatRoom = typeof window !== 'undefined' && /^\/(room|r)\//.test(window.location.pathname);
+                    const onlineData = inChatRoom
+                      ? { state: 'online', last_changed: serverTimestamp() }
+                      : { state: 'online', currentRoomId: null, last_changed: serverTimestamp() };
+                    return update(userStatusRef, onlineData);
+                })
+                .catch(() => {});
         });
 
         // Store unsubscribe functions globally for cleanup

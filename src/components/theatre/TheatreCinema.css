@@ -562,18 +562,21 @@ html body .homepage-container .tt-theatre-shell .tt-theatre-role-pill svg {
   overflow: hidden;
 }
 
-/* Topbar — wraps gracefully below 640px so title NEVER crushes to 1 character */
+/* Topbar — wraps gracefully below 640px and keeps overflow visible for Icon Manager popover */
 .tt-theatre-topbar {
+  position: relative;
+  z-index: 32;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 10px;
-  padding: 8px 12px;
+  gap: 6px 10px;
+  padding: 6px 11px;
   background: var(--tt-bg-bar);
   border-bottom: 1px solid var(--tt-border);
   flex-shrink: 0;
   min-width: 0;
+  overflow: visible;
 }
 
 .tt-theatre-topbar-primary {
@@ -710,15 +713,122 @@ html body .homepage-container .tt-theatre-shell .tt-theatre-staff-badge span {
 .tt-theatre-topbar-actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
+  position: relative;
 }
 
-.tt-theatre-topbar-actions::-webkit-scrollbar {
-  display: none;
+.tt-theatre-iconmgr-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+body .homepage-container .tt-theatre-shell .tt-theatre-iconmgr-btn.is-open,
+.tt-theatre-shell .tt-theatre-iconmgr-btn.is-open {
+  border-color: var(--tt-accent) !important;
+  background: var(--tt-bg-pill) !important;
+  color: var(--tt-text-pill) !important;
+}
+
+.tt-theatre-iconmgr-popover {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 224px;
+  z-index: 80;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--tt-bg-card);
+  border: 1px solid var(--tt-border-accent);
+  box-shadow: 0 16px 38px var(--tt-shadow-strong), 0 0 0 1px var(--tt-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: ttTheatreDrawerIn 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tt-theatre-iconmgr-hdr {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tt-text-muted);
+  padding: 4px 8px 5px;
+  border-bottom: 1px solid var(--tt-border);
+  margin-bottom: 2px;
+}
+
+body .homepage-container .tt-theatre-shell .tt-theatre-iconmgr-item,
+.tt-theatre-shell .tt-theatre-iconmgr-item {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding: 7px 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--tt-text-primary) !important;
+  -webkit-text-fill-color: var(--tt-text-primary) !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+body .homepage-container .tt-theatre-shell .tt-theatre-iconmgr-item:hover,
+.tt-theatre-shell .tt-theatre-iconmgr-item:hover {
+  background: var(--tt-sidebar-hover) !important;
+  border-color: var(--tt-border-accent) !important;
+}
+
+.tt-theatre-iconmgr-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tt-bg-btn);
+  border: 1px solid var(--tt-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tt-theatre-iconmgr-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.tt-theatre-iconmgr-copy strong {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--tt-text-primary);
+  -webkit-text-fill-color: var(--tt-text-primary);
+  line-height: 1.2;
+}
+
+.tt-theatre-iconmgr-copy small {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--tt-text-secondary);
+  -webkit-text-fill-color: var(--tt-text-secondary);
+  line-height: 1.2;
+}
+
+body .homepage-container .tt-theatre-shell .tt-theatre-iconmgr-item.is-danger,
+.tt-theatre-shell .tt-theatre-iconmgr-item.is-danger {
+  background: var(--tt-danger-bg) !important;
+  border-color: var(--tt-danger-border) !important;
+  margin-top: 2px !important;
+}
+
+.tt-theatre-iconmgr-item.is-danger .tt-theatre-iconmgr-copy strong {
+  color: var(--tt-danger-text) !important;
+  -webkit-text-fill-color: var(--tt-danger-text) !important;
 }
 
 /* Override HomePage.css `.homepage-container button` reset explicitly */
@@ -783,30 +893,30 @@ body .homepage-container .tt-theatre-shell .tt-theatre-icon-btn.danger:hover,
 /* ── Cinema Video Viewport ── */
 .tt-theatre-viewport {
   flex: 1 1 0;
-  min-height: 180px;
+  min-height: 164px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--tt-bg-viewport);
   overflow: hidden;
-  padding: 10px;
+  padding: 8px 10px;
 }
 
 .tt-theatre-aspect-frame {
   width: 100%;
   height: 100%;
-  min-height: 160px;
+  min-height: 152px;
   max-height: 100%;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--tt-video-frame-bg);
-  border-radius: 14px;
+  border-radius: 15px;
   overflow: hidden;
   border: 1px solid var(--tt-border-accent);
-  box-shadow: 0 10px 28px var(--tt-shadow-strong);
+  box-shadow: 0 12px 32px var(--tt-shadow-strong), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .tt-theatre-player-host,
@@ -966,8 +1076,8 @@ body .homepage-container .tt-theatre-shell .tt-theatre-unmute-pill,
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px 12px;
+  gap: 6px;
+  padding: 7px 11px;
   background: var(--tt-bg-bar);
   border-top: 1px solid var(--tt-border);
   min-width: 0;
@@ -1295,45 +1405,45 @@ body .homepage-container .tt-theatre-chat-rail-body .scroll-to-bottom-chip {
 
   .tt-theatre-viewport {
     aspect-ratio: 16 / 9;
-    min-height: 152px;
-    max-height: 28dvh;
+    min-height: 136px;
+    max-height: 24dvh;
     width: 100%;
     flex: none;
-    padding: 6px 8px;
+    padding: 5px 8px;
   }
 
   .tt-theatre-aspect-frame,
   .tt-theatre-player-host,
   .tt-theatre-player-host iframe,
   .tt-theatre-html-video {
-    min-height: 140px;
-    border-radius: 11px;
+    min-height: 126px;
+    border-radius: 12px;
   }
 
   .tt-theatre-idle-screen {
-    padding: 10px 14px;
-    gap: 5px;
+    padding: 9px 12px;
+    gap: 4px;
     border-radius: 13px;
   }
 
   .tt-theatre-idle-badge {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 10px;
   }
 
   .tt-theatre-idle-title {
-    font-size: 13.5px;
+    font-size: 13px;
   }
 
   .tt-theatre-idle-sub {
-    font-size: 11px;
-    line-height: 1.38;
+    font-size: 10.5px;
+    line-height: 1.35;
   }
 
   .tt-theatre-idle-formats {
-    padding-top: 5px;
-    font-size: 9.5px;
+    padding-top: 4px;
+    font-size: 9px;
     gap: 4px 8px;
   }
 
@@ -1348,25 +1458,25 @@ body .homepage-container .tt-theatre-chat-rail-body .scroll-to-bottom-chip {
   }
 
   .tt-theatre-topbar {
-    padding: 7px 9px;
-    gap: 6px;
+    padding: 5px 8px;
+    gap: 5px;
   }
 
   .tt-theatre-controls {
-    padding: 7px 9px;
-    gap: 6px;
+    padding: 5px 8px;
+    gap: 5px;
   }
 
   .tt-theatre-url-field {
-    height: 34px;
-    padding: 0 9px;
+    height: 32px;
+    padding: 0 8px;
   }
 
   html body .homepage-container .tt-theatre-shell .tt-theatre-url-input,
   .tt-theatre-url-input,
   body .homepage-container .tt-theatre-shell .tt-theatre-load-btn,
   .tt-theatre-shell .tt-theatre-load-btn {
-    height: 34px !important;
+    height: 32px !important;
     font-size: 11.5px !important;
   }
 
@@ -1384,7 +1494,7 @@ body .homepage-container .tt-theatre-chat-rail-body .scroll-to-bottom-chip {
   }
 
   .tt-theatre-chat-rail-header {
-    padding: 7px 10px;
+    padding: 6px 10px;
   }
 }
 

@@ -202,32 +202,19 @@ const GroupDmCreateModal = ({
                 flexShrink: 0,
               }}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
-                <defs>
-                  <linearGradient id="gdmCreateTitleG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#6366f1" />
-                    <stop offset="55%" stopColor="#a855f7" />
-                    <stop offset="100%" stopColor="#ec4899" />
-                  </linearGradient>
-                </defs>
-                <circle cx="9.5" cy="8.5" r="3.4" fill="url(#gdmCreateTitleG)" />
-                <path d="M2.5 19.5c0-3 3-5.2 7-5.2s7 2.2 7 5.2" fill="url(#gdmCreateTitleG)" />
-                <circle cx="17.2" cy="9.2" r="2.6" fill="#06b6d4" />
-                <path d="M16.5 14.5c2.7.3 5 2 5 4.8" stroke="#10b981" strokeWidth="2.1" strokeLinecap="round" />
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" style={{ width: 17, height: 17, display: 'block' }}>
+                <circle cx="9.5" cy="8.5" r="3.4" fill="#6366f1" style={{ fill: '#6366f1' }} />
+                <path d="M2.5 19.5c0-3 3-5.2 7-5.2s7 2.2 7 5.2" fill="#8b5cf6" style={{ fill: '#8b5cf6' }} />
+                <circle cx="17.2" cy="9.2" r="2.6" fill="#06b6d4" style={{ fill: '#06b6d4' }} />
+                <path d="M16.5 14.5c2.7.3 5 2 5 4.8" stroke="#ec4899" strokeWidth="2.1" strokeLinecap="round" style={{ stroke: '#ec4899', fill: 'none' }} />
               </svg>
             </span>
             <span>New Private Group DM</span>
           </div>
           <button type="button" className="tt-modal-close" onClick={onClose} aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <defs>
-                <linearGradient id="gdmCreateCloseG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#f43f5e" />
-                  <stop offset="100%" stopColor="#ec4899" />
-                </linearGradient>
-              </defs>
-              <line x1="18" y1="6" x2="6" y2="18" stroke="url(#gdmCreateCloseG)" strokeWidth="2.6" strokeLinecap="round" />
-              <line x1="6" y1="6" x2="18" y2="18" stroke="url(#gdmCreateCloseG)" strokeWidth="2.6" strokeLinecap="round" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ width: 14, height: 14, display: 'block' }}>
+              <line x1="18" y1="6" x2="6" y2="18" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" style={{ stroke: '#e11d48', fill: 'none' }} />
+              <line x1="6" y1="6" x2="18" y2="18" stroke="#e11d48" strokeWidth="2.6" strokeLinecap="round" style={{ stroke: '#e11d48', fill: 'none' }} />
             </svg>
           </button>
         </div>
@@ -243,7 +230,7 @@ const GroupDmCreateModal = ({
                   height: 50,
                   borderRadius: 15,
                   border: '1.5px solid rgba(139, 92, 246, 0.35)',
-                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(236, 72, 153, 0.12))',
+                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(236, 72, 153, 0.14))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -257,18 +244,11 @@ const GroupDmCreateModal = ({
                 {avatarPreview ? (
                   <img src={avatarPreview} alt="Group avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                    <defs>
-                      <linearGradient id="gdmCreateCamG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#06b6d4" />
-                        <stop offset="50%" stopColor="#6366f1" />
-                        <stop offset="100%" stopColor="#ec4899" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="2.5" y="5.5" width="19" height="14" rx="3.5" fill="url(#gdmCreateCamG)" />
-                    <path d="M8.5 5.5l1.3-2.2h4.4l1.3 2.2" fill="#8b5cf6" />
-                    <circle cx="12" cy="12.5" r="3.4" fill="#ffffff" />
-                    <circle cx="12" cy="12.5" r="1.7" fill="#6366f1" />
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style={{ width: 22, height: 22, display: 'block' }}>
+                    <rect x="2.5" y="5.5" width="19" height="14" rx="3.5" fill="#6366f1" style={{ fill: '#6366f1' }} />
+                    <path d="M8.5 5.5l1.3-2.2h4.4l1.3 2.2" fill="#ec4899" style={{ fill: '#ec4899' }} />
+                    <circle cx="12" cy="12.5" r="3.4" fill="#ffffff" style={{ fill: '#ffffff' }} />
+                    <circle cx="12" cy="12.5" r="1.7" fill="#06b6d4" style={{ fill: '#06b6d4' }} />
                   </svg>
                 )}
               </button>
@@ -300,16 +280,10 @@ const GroupDmCreateModal = ({
                   height="14"
                   viewBox="0 0 24 24"
                   fill="none"
-                  style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                  style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', width: 14, height: 14 }}
                 >
-                  <defs>
-                    <linearGradient id="gdmCreateSearchG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#38bdf8" />
-                      <stop offset="100%" stopColor="#8b5cf6" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="11" cy="11" r="7" stroke="url(#gdmCreateSearchG)" strokeWidth="2.4" />
-                  <path d="M16.5 16.5L21 21" stroke="#ec4899" strokeWidth="2.4" strokeLinecap="round" />
+                  <circle cx="11" cy="11" r="7" stroke="#6366f1" strokeWidth="2.4" style={{ stroke: '#6366f1', fill: 'none' }} />
+                  <path d="M16.5 16.5L21 21" stroke="#ec4899" strokeWidth="2.4" strokeLinecap="round" style={{ stroke: '#ec4899', fill: 'none' }} />
                 </svg>
                 <input
                   type="search"

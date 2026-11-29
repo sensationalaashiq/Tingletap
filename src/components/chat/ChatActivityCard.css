@@ -13,13 +13,13 @@
   --act-input-bg: rgba(9, 8, 22, 0.72);
 
   margin-top: 6px;
-  border-radius: 14px;
-  padding: 10px 12px;
+  border-radius: 16px;
+  padding: 11px 13px;
   background: var(--act-bg);
   border: 1px solid var(--act-border);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px rgba(15, 10, 40, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: var(--act-text);
-  max-width: 348px;
+  max-width: 356px;
   width: 100%;
   box-sizing: border-box;
   font-family: inherit;
@@ -158,11 +158,12 @@
   position: relative;
   width: 100%;
   text-align: left;
-  padding: 7px 9px;
-  border-radius: 9px;
+  padding: 7.5px 9.5px;
+  border-radius: 10px;
   border: 1px solid var(--act-border-subtle);
   background: var(--act-surface);
   color: var(--act-text);
+  -webkit-text-fill-color: var(--act-text);
   cursor: pointer;
   overflow: hidden;
   transition: border-color 0.16s ease, transform 0.12s ease, background 0.16s ease;
@@ -573,7 +574,8 @@
   border-radius: 8px;
   border: none;
   background: linear-gradient(135deg, #7c3aed, #4f46e5);
-  color: #ffffff;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -664,7 +666,8 @@
   border-radius: 9px;
   border: 1px solid rgba(253, 230, 138, 0.42);
   background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
-  color: #ffffff;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
@@ -833,7 +836,8 @@ html.dark-theme-variant .tt-inline-submit,
 html.dark-theme-variant .tt-wheel-spin-btn {
   background: var(--button-primary-bg, linear-gradient(135deg, #7c3aed, #4f46e5));
   border-color: var(--border-accent);
-  color: var(--button-primary-text, #ffffff);
+  color: var(--button-primary-text, #ffffff) !important;
+  -webkit-text-fill-color: var(--button-primary-text, #ffffff) !important;
 }
 
 html.dark-theme-variant .tt-act-foot {

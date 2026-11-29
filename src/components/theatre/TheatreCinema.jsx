@@ -580,6 +580,8 @@ const TheatreCinema = ({
   const [needsUnmutePrompt, setNeedsUnmutePrompt] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [chatCollapsed, setChatCollapsed] = useState(false);
+  const [controlsMenuOpen, setControlsMenuOpen] = useState(false);
+  const controlsMenuRef = useRef(null);
 
   // Connected Users Sidebar (wide desktop >= 1200px) / Overlay Drawer (< 1200px & mobile)
   const [showUsersPanel, setShowUsersPanel] = useState(() => (
@@ -724,6 +726,29 @@ const TheatreCinema = ({
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
+
+  // Close Controls Icon Manager popover on outside click / touch or Escape
+  useEffect(() => {
+    if (!controlsMenuOpen) return undefined;
+    const handlePointerDown = (e) => {
+      if (controlsMenuRef.current && !controlsMenuRef.current.contains(e.target)) {
+        setControlsMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setControlsMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [controlsMenuOpen]);
 
   const [topOffsetPx, setTopOffsetPx] = useState(50);
 
@@ -1177,70 +1202,132 @@ const TheatreCinema = ({
               <span className="tt-theatre-hide-sm">Users</span>
             </button>
 
-            {isActive && (
+            <div className="tt-theatre-iconmgr-wrap" ref={controlsMenuRef}>
               <button
                 type="button"
-                className="tt-theatre-icon-btn"
-                onClick={handleResyncNow}
-                title="Re-sync playback to host timestamp"
+                className={`tt-theatre-icon-btn tt-theatre-iconmgr-btn${controlsMenuOpen ? ' is-open' : ''}`}
+                onClick={() => setControlsMenuOpen((v) => !v)}
+                aria-expanded={controlsMenuOpen}
+                aria-haspopup="menu"
+                title="Theatre Controls & View Manager"
               >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="23 4 23 10 17 10" stroke="currentColor" fill="none" />
-                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" stroke="currentColor" fill="none" />
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 7h9M17 7h3" stroke="#8b5cf6" strokeWidth="2.2" strokeLinecap="round" />
+                  <circle cx="15" cy="7" r="2.2" fill="#8b5cf6" />
+                  <path d="M4 17h3M11 17h9" stroke="#ec4899" strokeWidth="2.2" strokeLinecap="round" />
+                  <circle cx="9" cy="17" r="2.2" fill="#ec4899" />
                 </svg>
-                <span className="tt-theatre-hide-sm">Sync</span>
+                <span>Controls</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d={controlsMenuOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
-            )}
 
-            <button
-              type="button"
-              className="tt-theatre-icon-btn"
-              onClick={() => setChatCollapsed((v) => !v)}
-              title={chatCollapsed ? 'Show Theatre Chat' : 'Expand Cinema View'}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" fill="none" />
-              </svg>
-              <span className="tt-theatre-hide-sm">{chatCollapsed ? 'Chat' : 'Cinema'}</span>
-            </button>
+              {controlsMenuOpen && (
+                <div className="tt-theatre-iconmgr-popover" role="menu" aria-label="Theatre Controls">
+                  <div className="tt-theatre-iconmgr-hdr">Theatre Controls</div>
 
-            <button
-              type="button"
-              className="tt-theatre-icon-btn"
-              onClick={handleToggleFullscreen}
-              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Cinema'}
-              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Cinema'}
-            >
-              {isFullscreen ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="4 14 10 14 10 20" stroke="currentColor" fill="none" />
-                  <polyline points="20 10 14 10 14 4" stroke="currentColor" fill="none" />
-                  <line x1="14" y1="10" x2="21" y2="3" stroke="currentColor" />
-                  <line x1="3" y1="21" x2="10" y2="14" stroke="currentColor" />
-                </svg>
-              ) : (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="15 3 21 3 21 9" stroke="currentColor" fill="none" />
-                  <polyline points="9 21 3 21 3 15" stroke="currentColor" fill="none" />
-                  <line x1="21" y1="3" x2="14" y2="10" stroke="currentColor" />
-                  <line x1="3" y1="21" x2="10" y2="14" stroke="currentColor" />
-                </svg>
+                  {isActive && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="tt-theatre-iconmgr-item"
+                      onClick={() => {
+                        setControlsMenuOpen(false);
+                        handleResyncNow();
+                      }}
+                    >
+                      <span className="tt-theatre-iconmgr-ic">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <polyline points="23 4 23 10 17 10" stroke="#06b6d4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" stroke="#06b6d4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <span className="tt-theatre-iconmgr-copy">
+                        <strong>Sync Playback</strong>
+                        <small>Snap to host timestamp</small>
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="tt-theatre-iconmgr-item"
+                    onClick={() => {
+                      setControlsMenuOpen(false);
+                      setChatCollapsed((v) => !v);
+                    }}
+                  >
+                    <span className="tt-theatre-iconmgr-ic">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#8b5cf6" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    <span className="tt-theatre-iconmgr-copy">
+                      <strong>{chatCollapsed ? 'Show Theatre Chat' : 'Cinema Only View'}</strong>
+                      <small>{chatCollapsed ? 'Restore live room chat' : 'Expand stage without chat'}</small>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="tt-theatre-iconmgr-item"
+                    onClick={() => {
+                      setControlsMenuOpen(false);
+                      handleToggleFullscreen();
+                    }}
+                  >
+                    <span className="tt-theatre-iconmgr-ic">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        {isFullscreen ? (
+                          <>
+                            <polyline points="4 14 10 14 10 20" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            <polyline points="20 10 14 10 14 4" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            <line x1="14" y1="10" x2="21" y2="3" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+                            <line x1="3" y1="21" x2="10" y2="14" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+                          </>
+                        ) : (
+                          <>
+                            <polyline points="15 3 21 3 21 9" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            <polyline points="9 21 3 21 3 15" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            <line x1="21" y1="3" x2="14" y2="10" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+                            <line x1="3" y1="21" x2="10" y2="14" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+                          </>
+                        )}
+                      </svg>
+                    </span>
+                    <span className="tt-theatre-iconmgr-copy">
+                      <strong>{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Cinema'}</strong>
+                      <small>{isFullscreen ? 'Return to room view' : 'Immerse full display'}</small>
+                    </span>
+                  </button>
+
+                  {canControl && isActive && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="tt-theatre-iconmgr-item is-danger"
+                      onClick={() => {
+                        setControlsMenuOpen(false);
+                        handleEndSession();
+                      }}
+                    >
+                      <span className="tt-theatre-iconmgr-ic">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <rect x="5" y="5" width="14" height="14" rx="3" fill="#ef4444" />
+                        </svg>
+                      </span>
+                      <span className="tt-theatre-iconmgr-copy">
+                        <strong>End Session</strong>
+                        <small>Stop stream for all viewers</small>
+                      </span>
+                    </button>
+                  )}
+                </div>
               )}
-            </button>
-
-            {canControl && isActive && (
-              <button
-                type="button"
-                className="tt-theatre-icon-btn danger"
-                onClick={handleEndSession}
-                title="End Watch Session"
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" />
-                </svg>
-                <span>End</span>
-              </button>
-            )}
+            </div>
           </div>
         </div>
 

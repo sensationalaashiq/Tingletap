@@ -84,11 +84,9 @@ import { extractYouTubeVideoId, getYouTubeEmbedUrl } from '../utils/youtubeUtils
 import { syncPublicProfile, recoverUserProfileFromPublic } from '../utils/syncPublicProfile';
 import ChatActivityCard from '../components/chat/ChatActivityCard';
 import FloatingActivityLauncher from '../components/chat/FloatingActivityLauncher';
-import ScribbleCanvasGame from '../components/chat/ScribbleCanvasGame';
 import {
     ShroudedEyeIcon,
     ActivitySparkIcon,
-    PaletteCanvasIcon,
     GamepadSparkIcon,
 } from '../components/icons/LuxuryModuleIcons';
 import {
@@ -1382,8 +1380,6 @@ const HomePage = ({ user, roomIdOverride }) => {
     const [gamesAllowedUids, setGamesAllowedUids] = useState([]);
     const [theatreAllowedUids, setTheatreAllowedUids] = useState([]);
     const [isGamesPickerOpen, setIsGamesPickerOpen] = useState(false);
-    const [isScribbleOpen, setIsScribbleOpen] = useState(false);
-    const [scribbleLiveRound, setScribbleLiveRound] = useState(null);
     const [currentRoomData, setCurrentRoomData] = useState(null);
     const silentBannerRef = useRef(null);
     const [blockedUsers, setBlockedUsers] = useState([]);
@@ -1423,12 +1419,8 @@ const HomePage = ({ user, roomIdOverride }) => {
     useEffect(() => {
         if (!canShowGamesInRoom) {
             if (isGamesPickerOpen) setIsGamesPickerOpen(false);
-            if (isScribbleOpen) setIsScribbleOpen(false);
         }
-    }, [canShowGamesInRoom, isGamesPickerOpen, isScribbleOpen]);
-    useEffect(() => {
-        setIsScribbleOpen(false);
-    }, [roomId]);
+    }, [canShowGamesInRoom, isGamesPickerOpen]);
     const pmHeaderBoxRef = useRef(null);
     const [isPrivateAttachOpen, setIsPrivateAttachOpen] = useState(false);
     const [pmAttachmentType, setPmAttachmentType] = useState(null); // 'image' or 'audio'
@@ -1787,20 +1779,8 @@ const HomePage = ({ user, roomIdOverride }) => {
         };
     }, [firebaseAuthUid]);
 
-    // Lightweight live Scribble status badge for Gaming rooms (never auto-opens modal)
-    useEffect(() => {
-        if (!roomId || !canShowGamesInRoom || isTheatreRoom) {
-            setScribbleLiveRound(null);
-            return undefined;
-        }
-        const scribbleRoundRef = ref(rtdb, `games/scribble/${roomId}/round`);
-        const unsub = onValue(scribbleRoundRef, (snap) => {
-            setScribbleLiveRound(snap.exists() ? snap.val() : null);
-        }, () => setScribbleLiveRound(null));
-        return () => unsub();
-    }, [roomId, canShowGamesInRoom, isTheatreRoom]);
-
-    // Owner-only Silent Watch Firestore sync (all other roles strictly forced off)
+    // Owner-only Silent Watch Firestore sync — scoped to active browser session
+    // so a stale active:true doc from an earlier session never silently traps Owner offline.
     useEffect(() => {
         const authUid = auth.currentUser?.uid || firebaseAuthUid;
         const ownerOk = isOwnerRole(loggedInUserProfile);
@@ -1809,11 +1789,52 @@ const HomePage = ({ user, roomIdOverride }) => {
             setSilentWatchActive(false);
             return;
         }
+        const sessionKey = `tt_sw_session_${authUid}_${roomId}`;
         const swRef = doc(db, 'rooms', roomId, 'silentWatch', authUid);
+        let initialChecked = false;
+        const restoreOwnerPresence = () => {
+            const prof = loggedInUserProfileRef.current || loggedInUserProfile;
+            const myGender = prof?.gender || getStoredGuestGender() || 'male';
+            const restored = {
+                ...(window._currentStatusData || {}),
+                state: 'online',
+                currentRoomId: roomId,
+                last_changed: rtdbServerTimestamp(),
+                uid: authUid,
+                displayName: prof?.displayName || 'Staff',
+                role: prof?.role || 'owner',
+                badge: prof?.badge || null,
+                gender: myGender,
+                isGuest: false,
+                showOnlineStatus: prof?.settings?.showOnlineStatus !== false,
+                photoURL: isRealAvatarUpload(prof?.photoURL)
+                    ? prof.photoURL
+                    : getDefaultAvatarUrl(authUid, myGender, false),
+            };
+            window._currentStatusData = restored;
+            set(ref(rtdb, `status/${authUid}`), restored).catch(() => {});
+            set(ref(rtdb, `room_presence/${roomId}/${authUid}`), restored).catch(() => {});
+            set(ref(rtdb, `roomCounts/${roomId}/${authUid}`), { online: true, last_changed: rtdbServerTimestamp() }).catch(() => {});
+        };
         const unsubSw = onSnapshot(
             swRef,
             (snap) => {
-                const active = snap.exists() ? Boolean(snap.data()?.active) : false;
+                let active = snap.exists() ? Boolean(snap.data()?.active) : false;
+                if (!initialChecked) {
+                    initialChecked = true;
+                    let hasSessionStealth = false;
+                    try { hasSessionStealth = sessionStorage.getItem(sessionKey) === '1'; } catch {}
+                    if (active && !hasSessionStealth) {
+                        active = false;
+                        silentWatchRef.current = false;
+                        setSilentWatchActive(false);
+                        try { localStorage.setItem(SILENT_WATCH_STORAGE_KEY(authUid), 'false'); } catch {}
+                        setDoc(swRef, { uid: authUid, active: false, roomId, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+                        restoreOwnerPresence();
+                        reconcilePresencesRef.current?.();
+                        return;
+                    }
+                }
                 const wasActive = silentWatchRef.current;
                 silentWatchRef.current = active;
                 setSilentWatchActive(active);
@@ -1821,27 +1842,7 @@ const HomePage = ({ user, roomIdOverride }) => {
 
                 // If Owner exited Stealth (or stale localStorage cleared), immediately restore RTDB visibility
                 if (!active && wasActive) {
-                    const prof = loggedInUserProfileRef.current || loggedInUserProfile;
-                    const myGender = prof?.gender || getStoredGuestGender() || 'male';
-                    const restored = {
-                        ...(window._currentStatusData || {}),
-                        state: 'online',
-                        currentRoomId: roomId,
-                        last_changed: rtdbServerTimestamp(),
-                        uid: authUid,
-                        displayName: prof?.displayName || 'Staff',
-                        role: prof?.role || 'owner',
-                        badge: prof?.badge || null,
-                        gender: myGender,
-                        isGuest: false,
-                        photoURL: isRealAvatarUpload(prof?.photoURL)
-                            ? prof.photoURL
-                            : getDefaultAvatarUrl(authUid, myGender, false),
-                    };
-                    window._currentStatusData = restored;
-                    set(ref(rtdb, `status/${authUid}`), restored).catch(() => {});
-                    set(ref(rtdb, `room_presence/${roomId}/${authUid}`), restored).catch(() => {});
-                    set(ref(rtdb, `roomCounts/${roomId}/${authUid}`), { online: true, last_changed: rtdbServerTimestamp() }).catch(() => {});
+                    restoreOwnerPresence();
                 }
                 reconcilePresencesRef.current?.();
             },
@@ -1933,7 +1934,10 @@ const HomePage = ({ user, roomIdOverride }) => {
         const enable = Boolean(nextActive);
         silentWatchRef.current = enable;
         setSilentWatchActive(enable);
+        const sessionKey = `tt_sw_session_${authUid}_${roomId}`;
         try {
+            if (enable) sessionStorage.setItem(sessionKey, '1');
+            else sessionStorage.removeItem(sessionKey);
             localStorage.setItem(SILENT_WATCH_STORAGE_KEY(authUid), enable ? 'true' : 'false');
         } catch {}
 
@@ -4675,7 +4679,7 @@ const HomePage = ({ user, roomIdOverride }) => {
         }
 
         const STALE_MS = PRESENCE_STALE_MS;
-        const INITIAL_STALE_MS = PRESENCE_STALE_MS;
+        const INITIAL_STALE_MS = Math.max(PRESENCE_STALE_MS, 10 * 60 * 1000);
         let hasServerOffset = false;
         let roomPresRaw = {};
         let globalStatusRaw = {};
@@ -4683,7 +4687,7 @@ const HomePage = ({ user, roomIdOverride }) => {
 
         const getServerNow = () => Date.now() + (serverTimeOffsetRef.current || 0);
 
-        // Strict freshness using server time once offset arrives; 90s initial window prevents stale ghosts
+        // Strict freshness using server time once offset arrives; wider window before offset resolves handles client clock skew
         const isFreshOnline = (p, serverNow) => {
             if (!p || p.state !== 'online') return false;
             if (typeof p.last_changed !== 'number' || p.last_changed <= 0) return false;
@@ -4790,7 +4794,7 @@ const HomePage = ({ user, roomIdOverride }) => {
                 },
                 (err) => {
                     console.warn('[Presence] room_presence listener error:', err?.message || err);
-                    if (!disposed && attempt < 6) {
+                    if (!disposed && attempt < 20) {
                         clearTimeout(roomRetryTimer);
                         roomRetryTimer = setTimeout(() => subscribeRoomListener(attempt + 1), 1500);
                     }
@@ -4809,7 +4813,7 @@ const HomePage = ({ user, roomIdOverride }) => {
                 },
                 (err) => {
                     console.warn('[Presence] status listener error:', err?.message || err);
-                    if (!disposed && attempt < 6) {
+                    if (!disposed && attempt < 20) {
                         clearTimeout(statusRetryTimer);
                         statusRetryTimer = setTimeout(() => subscribeStatusListener(attempt + 1), 1500);
                     }
@@ -8610,25 +8614,14 @@ const HomePage = ({ user, roomIdOverride }) => {
                     || (Boolean(myGamesCheckUid) && !isGuestUser(loggedInUserProfile) && gamesAllowedUids.includes(myGamesCheckUid));
                 const isMuteBlocked = Boolean(loggedInUserProfile?.mutedInfo?.isMuted && muteTimeLeft !== '__expired__');
                 return (
-                    <>
-                        <FloatingActivityLauncher
-                            roomId={roomId}
-                            loggedInUserProfile={loggedInUserProfile}
-                            isMuted={isMuteBlocked}
-                            pickerOpen={isGamesPickerOpen}
-                            onClosePicker={() => setIsGamesPickerOpen(false)}
-                            canLaunchActivities={hasGamesPermission}
-                            onOpenScribble={() => setIsScribbleOpen(true)}
-                            scribbleActive={scribbleLiveRound?.status === 'drawing'}
-                        />
-                        <ScribbleCanvasGame
-                            roomId={roomId}
-                            isOpen={isScribbleOpen}
-                            onClose={() => setIsScribbleOpen(false)}
-                            loggedInUserProfile={loggedInUserProfile}
-                            isMuted={isMuteBlocked}
-                        />
-                    </>
+                    <FloatingActivityLauncher
+                        roomId={roomId}
+                        loggedInUserProfile={loggedInUserProfile}
+                        isMuted={isMuteBlocked}
+                        pickerOpen={isGamesPickerOpen}
+                        onClosePicker={() => setIsGamesPickerOpen(false)}
+                        canLaunchActivities={hasGamesPermission}
+                    />
                 );
             })()}
 
@@ -9108,32 +9101,18 @@ const HomePage = ({ user, roomIdOverride }) => {
                                         </span>
                                         <div className="hp-gaming-dock-meta">
                                             <strong>Games &amp; Interactive</strong>
-                                            <span>
-                                                {scribbleLiveRound?.status === 'drawing'
-                                                    ? `Live: ${scribbleLiveRound.drawerName || 'Player'} is drawing`
-                                                    : 'Polls, Trivia, Wheel, Atlas & Draw'}
-                                            </span>
+                                            <span>Polls, Trivia, Wheel, Atlas &amp; Word</span>
                                         </div>
                                     </div>
                                     <div className="hp-gaming-dock-actions">
-                                        <button
-                                            type="button"
-                                            className={`hp-gaming-btn is-scribble${scribbleLiveRound?.status === 'drawing' ? ' is-live' : ''}`}
-                                            onClick={() => setIsScribbleOpen(true)}
-                                            title="Open Create & Draw Canvas Game"
-                                        >
-                                            <PaletteCanvasIcon size={15} />
-                                            <span>Create &amp; Draw</span>
-                                            {scribbleLiveRound?.status === 'drawing' && <span className="hp-gaming-live-dot" />}
-                                        </button>
                                         <button
                                             type="button"
                                             className="hp-gaming-btn is-all-games"
                                             onClick={() => setIsGamesPickerOpen(true)}
                                             title="Open Games & Interactive Menu"
                                         >
-                                            <ActivitySparkIcon size={14} color="#c084fc" />
-                                            <span>All Games</span>
+                                            <ActivitySparkIcon size={14} color="#fde68a" />
+                                            <span>Play Games</span>
                                         </button>
                                     </div>
                                 </div>
@@ -9367,14 +9346,9 @@ const HomePage = ({ user, roomIdOverride }) => {
                             <div className="pm-popup-header">
                                 <div className="pm-popup-title">
                                     <span className="pm-popup-title-icon">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-                                            <defs>
-                                                <linearGradient id="pmTitleGrad" x1="0" y1="0" x2="1" y2="1">
-                                                    <stop offset="0%" stopColor="#c4b5fd"/>
-                                                    <stop offset="100%" stopColor="#7c3aed"/>
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2Z" fill="url(#pmTitleGrad)"/>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" style={{ width: 16, height: 16, display: 'block' }}>
+                                            <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2Z" fill="#7c3aed" style={{ fill: '#7c3aed' }}/>
+                                            <path d="M7 8h10M7 12h6" stroke="#fde68a" strokeWidth="1.9" strokeLinecap="round" style={{ stroke: '#fde68a', fill: 'none' }}/>
                                         </svg>
                                     </span>
                                     Messages
@@ -9425,16 +9399,9 @@ const HomePage = ({ user, roomIdOverride }) => {
                                     onClick={() => setPmHubTab('inbox')}
                                 >
                                     <span className="tt-hub-tab-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                                            <defs>
-                                                <linearGradient id="hubTabInboxG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                                                    <stop offset="0%" stopColor="#38bdf8" />
-                                                    <stop offset="55%" stopColor="#6366f1" />
-                                                    <stop offset="100%" stopColor="#a855f7" />
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9A2.5 2.5 0 0 1 17.5 17H9l-4.5 3.6V17H6.5" fill="url(#hubTabInboxG)" />
-                                            <path d="M4.5 6.5l7.5 5 7.5-5" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" style={{ width: 15, height: 15, display: 'block' }}>
+                                            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9A2.5 2.5 0 0 1 17.5 17H9l-4.5 3.6V17H6.5" fill="#6366f1" style={{ fill: '#6366f1' }} />
+                                            <path d="M4.5 6.5l7.5 5 7.5-5" stroke="#fde047" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: '#fde047', fill: 'none' }} />
                                         </svg>
                                     </span>
                                     <span>Inbox</span>
@@ -9450,16 +9417,9 @@ const HomePage = ({ user, roomIdOverride }) => {
                                     onClick={() => setPmHubTab('requests')}
                                 >
                                     <span className="tt-hub-tab-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                                            <defs>
-                                                <linearGradient id="hubTabReqG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                                                    <stop offset="0%" stopColor="#fbbf24" />
-                                                    <stop offset="55%" stopColor="#fb7185" />
-                                                    <stop offset="100%" stopColor="#ec4899" />
-                                                </linearGradient>
-                                            </defs>
-                                            <path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7L12 3z" fill="url(#hubTabReqG)" />
-                                            <circle cx="19" cy="5" r="2.2" fill="#38bdf8" />
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" style={{ width: 15, height: 15, display: 'block' }}>
+                                            <path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.3l5-.7L12 3z" fill="#f59e0b" style={{ fill: '#f59e0b' }} />
+                                            <circle cx="19" cy="5" r="2.3" fill="#ec4899" style={{ fill: '#ec4899' }} />
                                         </svg>
                                     </span>
                                     <span>Requests</span>
@@ -9475,18 +9435,11 @@ const HomePage = ({ user, roomIdOverride }) => {
                                     onClick={() => setPmHubTab('groups')}
                                 >
                                     <span className="tt-hub-tab-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
-                                            <defs>
-                                                <linearGradient id="hubTabGroupsG" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
-                                                    <stop offset="0%" stopColor="#10b981" />
-                                                    <stop offset="55%" stopColor="#06b6d4" />
-                                                    <stop offset="100%" stopColor="#6366f1" />
-                                                </linearGradient>
-                                            </defs>
-                                            <circle cx="9" cy="8.5" r="3.4" fill="url(#hubTabGroupsG)" />
-                                            <path d="M2.5 19.5c0-3.1 2.9-5.3 6.5-5.3s6.5 2.2 6.5 5.3" fill="url(#hubTabGroupsG)" />
-                                            <circle cx="17" cy="9.5" r="2.6" fill="#a855f7" />
-                                            <path d="M16 14.5c2.7.3 5 2 5 4.8" stroke="#ec4899" strokeWidth="2.1" strokeLinecap="round" />
+                                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" style={{ width: 15, height: 15, display: 'block' }}>
+                                            <circle cx="9" cy="8.5" r="3.4" fill="#10b981" style={{ fill: '#10b981' }} />
+                                            <path d="M2.5 19.5c0-3.1 2.9-5.3 6.5-5.3s6.5 2.2 6.5 5.3" fill="#06b6d4" style={{ fill: '#06b6d4' }} />
+                                            <circle cx="17" cy="9.5" r="2.7" fill="#a855f7" style={{ fill: '#a855f7' }} />
+                                            <path d="M16 14.5c2.7.3 5 2 5 4.8" stroke="#ec4899" strokeWidth="2.2" strokeLinecap="round" style={{ stroke: '#ec4899', fill: 'none' }} />
                                         </svg>
                                     </span>
                                     <span>Groups</span>
@@ -9500,15 +9453,9 @@ const HomePage = ({ user, roomIdOverride }) => {
                                 {pmHubTab === 'inbox' && (
                                     conversations.length === 0 ? (
                                         <div className="pm-popup-empty">
-                                            <svg viewBox="0 0 24 24" width="44" height="44" fill="none">
-                                                <defs>
-                                                    <linearGradient id="pmEmptyGrad" x1="0" y1="0" x2="1" y2="1">
-                                                        <stop offset="0%" stopColor="#a78bfa"/>
-                                                        <stop offset="100%" stopColor="#6d28d9"/>
-                                                    </linearGradient>
-                                                </defs>
-                                                <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2Z" fill="url(#pmEmptyGrad)" opacity="0.35"/>
-                                                <path d="M7 8h10M7 12h7" stroke="#8b5cf6" strokeWidth="2" strokeLinecap="round"/>
+                                            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" style={{ width: 44, height: 44, display: 'block' }}>
+                                                <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4C22,2.89 21.1,2 20,2Z" fill="#7c3aed" opacity="0.28" style={{ fill: '#7c3aed' }}/>
+                                                <path d="M7 8h10M7 12h7" stroke="#8b5cf6" strokeWidth="2.1" strokeLinecap="round" style={{ stroke: '#8b5cf6', fill: 'none' }}/>
                                             </svg>
                                             <p>No conversations yet</p>
                                             <small>Start chatting with users to see messages here</small>

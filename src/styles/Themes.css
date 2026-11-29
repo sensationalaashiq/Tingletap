@@ -219,9 +219,9 @@ html.theme-aurora {
   --chat-message-border: #0d2a3d;
   --message-bg-light:    #071522;
   --message-bg-dark:     #0c1e30;
-  --button-primary-bg:     #00bcd4;
-  --button-primary-text:   #000000;
-  --button-primary-hover:  #00e5ff;
+  --button-primary-bg:     #0891b2;
+  --button-primary-text:   #ffffff;
+  --button-primary-hover:  #06b6d4;
   --button-secondary-bg:   rgba(255,255,255,0.05);
   --button-secondary-text: #80deea;
   --button-secondary-hover:rgba(0,229,255,0.1);
@@ -235,8 +235,8 @@ html.theme-aurora {
   --radio-bg:         #071522;
   --radio-border:     #0d2a3d;
   --radio-text:       #e0f7fa;
-  --radio-button-bg:  #00bcd4;
-  --radio-button-text:#000000;
+  --radio-button-bg:  #0891b2;
+  --radio-button-text:#ffffff;
   --username-color:  #80deea;
   --badge-bg:        rgba(0,229,255,0.12);
   --badge-text:      #80deea;
@@ -674,8 +674,8 @@ html.dark-theme-variant .settings-close-btn:hover { color: #ef4444 !important; b
 html.dark-theme-variant .settings-tabs { background: var(--input-bg) !important; border-right-color: var(--border-color) !important; }
 html.dark-theme-variant .settings-tab { color: var(--text-secondary) !important; background: transparent !important; border-left-color: transparent !important; }
 html.dark-theme-variant .settings-tab:hover { color: var(--username-color) !important; background: var(--sidebar-hover) !important; border-left-color: var(--border-accent) !important; }
-html.dark-theme-variant .settings-tab.active { color: #ffffff !important; background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%) !important; border-left-color: #c4b5fd !important; }
-html.dark-theme-variant .settings-tab.active span { color: #ffffff !important; }
+html.dark-theme-variant .settings-tab.active { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%) !important; border-left-color: #c4b5fd !important; }
+html.dark-theme-variant .settings-tab.active span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
 html.dark-theme-variant .settings-tab svg { opacity: 1 !important; }
 html.dark-theme-variant .settings-body { background: transparent !important; }
 html.dark-theme-variant .settings-content { background: var(--sidebar-bg) !important; }
