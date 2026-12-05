@@ -14,7 +14,7 @@ import {
 } from '../../services/badgeApplicationService';
 import { getBadgeMedia, getSignedMediaUrl, reviewApplication } from '../../services/r2StorageService';
 import { pt } from '../../utils/premiumToast';
-import { db } from '../../firebase/config';
+import { db, auth } from '../../firebase/config';
 import { doc, updateDoc, addDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { Badges } from '../../data/Badges';
 import { useLiveDisplayName } from '../../utils/liveUsernames';
@@ -232,7 +232,7 @@ function ApplicationDetail({ app, onClose, onAction, onGeoUpdate }) {
   );
 
   // Fetch media via server-side proxy → blob → objectURL.
-  // The proxy (getBadgeMedia Netlify function) fetches from R2 server-side so
+  // The proxy (getBadgeMedia Cloudflare Pages function) fetches from R2 server-side so
   // the browser never makes a cross-origin request — no CORS config needed.
   // Falls back to presigned URL (direct tab) if the proxy itself errors.
   const loadVideo = async () => {
@@ -271,7 +271,10 @@ function ApplicationDetail({ app, onClose, onAction, onGeoUpdate }) {
     if (!app.ipAddress) return pt.error('No IP address stored for this application.');
     setRefreshingGeo(true);
     try {
-      const res = await fetch(`/.netlify/functions/ip-geo?ip=${encodeURIComponent(app.ipAddress)}`);
+      const token = await auth.currentUser?.getIdToken().catch(() => null);
+      const res = await fetch(`/api/ip-geo?ip=${encodeURIComponent(app.ipAddress)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (!res.ok) { pt.error('Geo lookup service unavailable.'); return; }
       const data = await res.json();
       if (data._error || data.error) {

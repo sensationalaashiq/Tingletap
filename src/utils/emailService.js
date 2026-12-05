@@ -7,7 +7,7 @@ export const generateOTP = () =>
   Math.floor(100000 + Math.random() * 900000).toString();
 
 /**
- * Send OTP via Brevo (Netlify Function) — no EmailJS.
+ * Send OTP via Brevo (Cloudflare Pages Function) — no EmailJS.
  * OTP hash is stored in sessionStorage for client-side verification.
  */
 export const sendOTPEmail = async (email, otp, userName) => {
@@ -18,7 +18,7 @@ export const sendOTPEmail = async (email, otp, userName) => {
   sessionStorage.setItem(`otp_exp_${email}`,  String(expires));
 
   try {
-    const res = await fetch('/.netlify/functions/sendOTP', {
+    const res = await fetch('/api/sendOTP', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({ email, otp, userName: userName || email.split('@')[0] }),

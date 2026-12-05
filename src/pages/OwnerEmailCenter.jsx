@@ -201,7 +201,7 @@ function ComposeModal({ ownerName, senderEmail, onClose, onSent }) {
     setSending(true);
     try {
       const token = await auth.currentUser.getIdToken(true);
-      const res = await fetch('/.netlify/functions/send-email', {
+      const res = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -444,7 +444,7 @@ function ForwardModal({ email, ownerName, senderEmail, onClose, onForwarded }) {
     setSending(true);
     try {
       const token = await auth.currentUser.getIdToken(true);
-      const res = await fetch('/.netlify/functions/email-action', {
+      const res = await fetch('/api/email-action', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
@@ -551,7 +551,7 @@ function EmailDetail({ email, threads, folder, ownerName, senderEmail, onAction 
     setSending(true);
     try {
       const token = await auth.currentUser.getIdToken(true);
-      const res = await fetch('/.netlify/functions/email-action', {
+      const res = await fetch('/api/email-action', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ action: 'reply', emailId: email.id, body: replyBody }),

@@ -1,17 +1,29 @@
 // src/services/r2StorageService.js
-// Client-side R2 storage service — all uploads proxy through Netlify Functions.
+// Client-side R2 storage service — uploads and private media route through Cloudflare Pages Functions.
 // Never exposes credentials. No direct browser→R2 connection (avoids CORS).
 //
 // TWO-BUCKET ARCHITECTURE:
 //   PUBLIC  bucket:  profile, cover, homepage images/audio
 //     → returns permanent public URL stored directly in Firestore
 //   PRIVATE bucket:  badge/RJ verifications, private-chat media
-//     → returns /.netlify/functions/serveMedia?key=... proxy URL
+//     → returns /api/serveMedia?key=... proxy URL
 //     → keys stored in Firestore (never presigned URLs)
 
 import { auth } from '../firebase/config';
 
-const BASE = '/.netlify/functions';
+const BASE = '/api';
+
+/**
+ * Normalize any legacy /.netlify/functions/serveMedia?key=... URL stored in
+ * Firestore to the Cloudflare Pages /api/serveMedia?key=... path.
+ */
+export function normalizeMediaUrl(url) {
+  if (typeof url !== 'string' || !url) return url;
+  if (url.includes('/.netlify/functions/serveMedia')) {
+    return url.replace('/.netlify/functions/serveMedia', '/api/serveMedia');
+  }
+  return url;
+}
 
 // ── Auth helpers ───────────────────────────────────────────────────────────────
 
@@ -27,7 +39,7 @@ async function getIdToken() {
  * Extract the R2 object key from any URL stored in Firestore.
  *
  * Handles:
- *   - Proxy URL:  /.netlify/functions/serveMedia?key=private-chat/images/...
+ *   - Proxy URL:  /api/serveMedia?key=private-chat/images/... (or legacy /.netlify/functions/serveMedia)
  *   - Direct R2:  https://<account>.r2.cloudflarestorage.com/<bucket>/<key>?...
  *   - Public URL: https://pub-xxxx.r2.dev/profile/uid/profile.webp
  *     (no key extraction needed for public URLs — they never expire)
@@ -39,7 +51,7 @@ export function extractR2Key(url) {
   try {
     if (!url) return null;
 
-    // Proxy URL: /.netlify/functions/serveMedia?key=<key>
+    // Proxy URL: /api/serveMedia?key=<key> (or legacy /.netlify/functions/serveMedia?key=<key>)
     if (url.includes('serveMedia')) {
       const u = new URL(url, 'https://placeholder.invalid');
       return u.searchParams.get('key') || null;
@@ -122,13 +134,13 @@ export function compressImageToWebP(file, { maxDim = 1080, quality = 0.80 } = {}
 // ── Generic media upload ───────────────────────────────────────────────────────
 
 /**
- * Upload any media file to Cloudflare R2 via the Netlify proxy.
+ * Upload any media file to Cloudflare R2 via Cloudflare Pages Functions.
  *
  * PUBLIC types  (profile, cover, chat-image, homepage-audio):
  *   returns { key, url } where url is a permanent public R2 URL — store url in Firestore
  *
  * PRIVATE types (private-chat-image, private-chat-audio):
- *   returns { key, url } where url is /.netlify/functions/serveMedia?key=... — store url in Firestore
+ *   returns { key, url } where url is /api/serveMedia?key=... — store url in Firestore
  *
  * @param {Blob|File}  blob
  * @param {'profile'|'cover'|'chat-image'|'homepage-audio'|'private-chat-image'|'private-chat-audio'} uploadType
@@ -136,8 +148,8 @@ export function compressImageToWebP(file, { maxDim = 1080, quality = 0.80 } = {}
  * @param {(pct: number) => void} [onProgress]  0–100 callback
  * @returns {Promise<{ key: string, url: string }>}
  */
-// Upload types that support presigned PUT (M-14 fix — Task #3 extends to private types).
-// Files above this threshold bypass Netlify's 4.5 MB body limit by uploading
+// Upload types that support presigned PUT.
+// Files above this threshold bypass the proxy body limit by uploading
 // directly to R2 via a presigned PUT URL.
 const PUBLIC_UPLOAD_TYPES  = new Set(['profile', 'cover', 'chat-image', 'homepage-audio']);
 const PRIVATE_UPLOAD_TYPES = new Set(['private-chat-image', 'private-chat-audio']);
@@ -199,7 +211,7 @@ async function _blobToDataUrl(blob) {
 
 async function _uploadViaFreeHost(blob, contentType, token, onProgress) {
   if (blob.size > 4.1 * 1024 * 1024) {
-    throw new Error('File exceeds 4 MB Netlify proxy limit');
+    throw new Error('File exceeds 4 MB proxy upload limit');
   }
   if (onProgress) onProgress(30);
   const base64Data = await blobToBase64(blob);
@@ -366,7 +378,7 @@ export async function uploadMediaFile(blob, uploadType, opts = {}, onProgress) {
     throw new Error('Audio size must be less than 15MB!');
   }
 
-  // 1. Primary: Cloudflare R2 via Netlify Functions
+  // 1. Primary: Cloudflare R2 via Cloudflare Pages Functions
   try {
     const res = await _tryR2Upload(blob, uploadType, contentType, token, opts, onProgress);
     if (
@@ -382,7 +394,7 @@ export async function uploadMediaFile(blob, uploadType, opts = {}, onProgress) {
     console.warn('[uploadMediaFile] R2 unavailable, trying free media host:', r2Err.message);
   }
 
-  // 2. Secondary: Unlimited free temporary media host via Netlify proxy (uguu.se, <= 4 MB)
+  // 2. Secondary: Unlimited free temporary media host via Pages proxy (uguu.se, <= 4 MB)
   try {
     return await _uploadViaFreeHost(blob, contentType, token, onProgress);
   } catch (freeErr) {
@@ -417,7 +429,7 @@ export async function uploadMediaFile(blob, uploadType, opts = {}, onProgress) {
 async function _uploadPublicMediaDirect(blob, uploadType, contentType, token, onProgress) {
   if (onProgress) onProgress(5);
 
-  // Step 1 — get a presigned PUT URL from the Netlify function
+  // Step 1 — get a presigned PUT URL from the Cloudflare Pages function
   const urlRes = await fetch(`${BASE}/getPublicUploadUrl`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -430,7 +442,7 @@ async function _uploadPublicMediaDirect(blob, uploadType, contentType, token, on
   const { uploadUrl, key, publicUrl } = await urlRes.json();
   if (onProgress) onProgress(15);
 
-  // Step 2 — PUT blob directly to R2 (no Netlify in the path)
+  // Step 2 — PUT blob directly to R2
   let putRes;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -452,10 +464,10 @@ async function _uploadPublicMediaDirect(blob, uploadType, contentType, token, on
 }
 
 /**
- * Task #3: Upload a large private-chat media blob directly to the PRIVATE R2
- * bucket via a presigned PUT URL, bypassing Netlify's 4.5 MB body limit.
+ * Upload a large private-chat media blob directly to the PRIVATE R2
+ * bucket via a presigned PUT URL, bypassing proxy body limits.
  * Used automatically by uploadMediaFile() for private-chat types > 3 MB.
- * Returns { key, url } where url is the serveMedia proxy URL (same as proxy path).
+ * Returns { key, url } where url is the /api/serveMedia proxy URL (same as proxy path).
  *
  * @param {Blob|File} blob
  * @param {string}    uploadType  — 'private-chat-image' | 'private-chat-audio'
@@ -471,7 +483,7 @@ async function _uploadPrivateMediaDirect(blob, uploadType, contentType, token, o
   const roomId = opts?.roomId;
   if (!roomId) throw new Error('roomId (conversationId) is required for private-chat uploads');
 
-  // Step 1 — get a presigned PUT URL from the Netlify function
+  // Step 1 — get a presigned PUT URL from the Cloudflare Pages function
   const urlRes = await fetch(`${BASE}/getPrivateUploadUrl`, {
     method:  'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -484,7 +496,7 @@ async function _uploadPrivateMediaDirect(blob, uploadType, contentType, token, o
   const { uploadUrl, key, serveUrl } = await urlRes.json();
   if (onProgress) onProgress(15);
 
-  // Step 2 — PUT blob directly to R2 (no Netlify in the data path)
+  // Step 2 — PUT blob directly to R2
   let putRes;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -502,7 +514,7 @@ async function _uploadPrivateMediaDirect(blob, uploadType, contentType, token, o
   if (!putRes.ok) throw new Error(`R2 upload failed (HTTP ${putRes.status})`);
 
   if (onProgress) onProgress(100);
-  return { key, url: serveUrl }; // serveUrl is the /.netlify/functions/serveMedia proxy URL
+  return { key, url: serveUrl }; // serveUrl is the /api/serveMedia proxy URL
 }
 
 // ── Base64 encode ──────────────────────────────────────────────────────────────
@@ -532,12 +544,12 @@ function blobToBase64(blob) {
 
 /**
  * Upload a Blob directly to R2 via a presigned PUT URL.
- * Bypasses the Netlify 4.5 MB body limit entirely — the blob goes straight
+ * Bypasses server proxy body limits — the blob goes straight
  * from the browser to Cloudflare R2.
  *
  * Flow:
- *  1. Call getUploadUrl (Netlify) → { uploadUrl, key }
- *  2. PUT the blob directly to uploadUrl (no Netlify in the path)
+ *  1. Call getUploadUrl (/api/getUploadUrl) → { uploadUrl, key }
+ *  2. PUT the blob directly to uploadUrl
  *  3. Return the key to the caller
  *
  * @param {Blob|File} blob
@@ -550,7 +562,7 @@ function blobToBase64(blob) {
 async function uploadViaPresignedUrl(blob, contentType, urlPayload, token, onProgress) {
   if (onProgress) onProgress(5);
 
-  // Step 1 — ask Netlify for a presigned PUT URL
+  // Step 1 — ask Cloudflare Pages Function for a presigned PUT URL
   const urlRes = await fetch(`${BASE}/getUploadUrl`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -563,7 +575,7 @@ async function uploadViaPresignedUrl(blob, contentType, urlPayload, token, onPro
   const { uploadUrl, key } = await urlRes.json();
   if (onProgress) onProgress(15);
 
-  // Step 2 — PUT the blob directly to R2 (no Netlify body-size limit)
+  // Step 2 — PUT the blob directly to R2
   let putRes;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -587,8 +599,7 @@ async function uploadViaPresignedUrl(blob, contentType, urlPayload, token, onPro
 // ── Badge verification ─────────────────────────────────────────────────────────
 
 /**
- * Upload a badge verification media blob directly to R2 via a presigned PUT URL
- * (M-14 fix — bypasses Netlify 4.5 MB body limit).
+ * Upload a badge verification media blob directly to R2 via a presigned PUT URL.
  * Stored in the PRIVATE bucket under badge/{uid}/{type}-{uuid}.{ext}.
  * Returns the R2 object key only — never a URL.
  *
@@ -700,18 +711,7 @@ export async function reviewApplication(applicantUid, action, reviewNotes = '', 
 // ── RJ Verification ────────────────────────────────────────────────────────────
 
 /**
- * Upload an RJ verification audio recording via the Netlify proxy.
- * Stored in the PRIVATE bucket under rj/{uid}/{section}-{uuid}.{ext}.
- * Returns the R2 object key only — never a URL.
- *
- * @param {Blob} blob
- * @param {'intro'|'song'|'welcome'} section
- * @param {(progress: number) => void} [onProgress]
- * @returns {Promise<string>} R2 object key
- */
-/**
- * Upload RJ verification audio directly to R2 via a presigned PUT URL
- * (M-14 fix — bypasses Netlify 4.5 MB body limit).
+ * Upload RJ verification audio directly to R2 via a presigned PUT URL.
  * Stored in the PRIVATE bucket under rj/{uid}/{section}-{uuid}.{ext}.
  * Returns the R2 object key only — never a URL.
  *

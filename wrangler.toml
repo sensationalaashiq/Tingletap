@@ -1,0 +1,24 @@
+name = "tingletap"
+compatibility_date = "2025-03-01"
+pages_build_output_dir = "dist"
+
+# Optional native Cloudflare R2 bucket bindings (faster in-network reads/writes
+# than S3 HTTP REST; if omitted, functions automatically use AWS SigV4 HTTP
+# against R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY).
+# Uncomment and set your exact R2 bucket names if binding directly:
+#
+# [[r2_buckets]]
+# binding = "R2_PUBLIC"
+# bucket_name = "tingletap-public"
+#
+# [[r2_buckets]]
+# binding = "R2_PRIVATE"
+# bucket_name = "tingletap-private"
+
+# ── Non-secret environment variables (can also be set in Cloudflare Dashboard) ──
+# Secrets MUST be stored as encrypted secrets in Cloudflare Pages Settings ->
+# Environment variables (or via `npx wrangler pages secret put <KEY>`), NEVER committed here:
+#   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, FIREBASE_WEB_API_KEY
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BUCKET, R2_PRIVATE_BUCKET, R2_PUBLIC_BUCKET_URL, R2_ENDPOINT
+#   BREVO_API_KEY, BREVO_SENDER_EMAIL, BREVO_SENDER_NAME, BREVO_WEBHOOK_SECRET
+#   ABSTRACT_API_KEY, VPNAPI_KEY, ALLOWED_ORIGIN, CRON_SECRET, OWNER_DEFAULT_EMAIL

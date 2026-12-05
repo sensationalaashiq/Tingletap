@@ -239,8 +239,11 @@ const AdminPanelPage = () => {
     if (!ip || ip === 'Unknown' || ip === 'N/A' || ipGeoCache[ip] !== undefined) return;
     setIpGeoCache(prev => ({ ...prev, [ip]: null }));
     try {
-      // Use our server-side Netlify function — never exposes ABSTRACT_API_KEY to client
-      const res = await fetch(`/.netlify/functions/ip-geo?ip=${encodeURIComponent(ip)}`);
+      // Use our server-side Cloudflare Pages Function — never exposes ABSTRACT_API_KEY to client
+      const token = await auth.currentUser?.getIdToken().catch(() => null);
+      const res = await fetch(`/api/ip-geo?ip=${encodeURIComponent(ip)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       const data = await res.json();
       if (data && !data._error) {
         setIpGeoCache(prev => ({ ...prev, [ip]: {

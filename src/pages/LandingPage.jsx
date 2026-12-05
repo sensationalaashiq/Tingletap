@@ -318,13 +318,13 @@ const LandingPage = () => {
     el.style.setProperty('--my', `${e.clientY - rect.top}px`);
   };
 
-  // Real room count: try public Netlify endpoint first, then fallback directly to public Firestore `rooms` collection
+  // Real room count: try public Cloudflare Pages endpoint first, then fallback directly to public Firestore `rooms` collection
   useEffect(() => {
     let cancelled = false;
     const fetchRoomCount = async () => {
       let resolvedCount = null;
       try {
-        const res = await fetch('/.netlify/functions/getPublicRoomCount');
+        const res = await fetch('/api/getPublicRoomCount');
         const contentType = res.headers.get('content-type') || '';
         if (res.ok && contentType.includes('application/json')) {
           const data = await res.json();

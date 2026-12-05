@@ -652,7 +652,7 @@ const getRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /**
  * postNotice — write a TingleBot system message via the hardened server-side
- * Netlify function `post-automod-notice`.
+ * Cloudflare Pages function `post-automod-notice`.
  *
  * The function (v2) requires the caller to be staff (owner/admin/moderator),
  * generates notice text server-side from the violation signal, and enforces
@@ -674,8 +674,8 @@ export const postNotice = async (roomId, { violatorUid, violatorDisplayName, vio
 
         const idToken = await currentUser.getIdToken();
 
-        // Calls the Netlify function directly — use `netlify dev` locally to test.
-        const fnUrl = '/.netlify/functions/post-automod-notice';
+        // Calls the Cloudflare Pages function directly — use `npm run cf:dev` locally to test.
+        const fnUrl = '/api/post-automod-notice';
 
         const res = await fetch(fnUrl, {
             method:  'POST',

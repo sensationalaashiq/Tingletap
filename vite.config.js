@@ -29,7 +29,7 @@ export default defineConfig({
 
         // Don't cache Firebase RTDB / Firestore realtime streams
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/__\//, /^\/\.netlify\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
 
         // Runtime caching rules
         runtimeCaching: [
@@ -119,8 +119,8 @@ export default defineConfig({
       'Pragma': 'no-cache',
       'Expires': '0',
     },
-    // All API calls go to /.netlify/functions/* — handled by Netlify in production.
-    // No dev proxy needed; use `netlify dev` locally if you need to invoke functions.
+    // All API calls go to /api/* — handled by Cloudflare Pages Functions in production.
+    // Use `npm run cf:dev` (wrangler pages dev dist) locally to invoke functions.
   },
 
   build: {

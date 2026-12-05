@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { normalizeMediaUrl } from '../services/r2StorageService';
 import './CustomAudioPlayer.css';
 
 const CustomAudioPlayer = ({ audioUrl, audioFileName, isYouTubeMusic = false, youtubeVideoId, mediaKey }) => {
@@ -10,7 +11,7 @@ const CustomAudioPlayer = ({ audioUrl, audioFileName, isYouTubeMusic = false, yo
   const [audioData, setAudioData] = useState(new Array(14).fill(0));
   const [fetchedYtTitle, setFetchedYtTitle] = useState('');
   // resolvedUrl tracks the current (possibly refreshed) audio source.
-  const [resolvedUrl, setResolvedUrl] = useState(audioUrl);
+  const [resolvedUrl, setResolvedUrl] = useState(() => normalizeMediaUrl(audioUrl));
   const audioRetried = useRef(false);
   const audioRef = useRef(null);
   const youtubePlayerRef = useRef(null);
@@ -19,7 +20,7 @@ const CustomAudioPlayer = ({ audioUrl, audioFileName, isYouTubeMusic = false, yo
 
   // Sync resolvedUrl when parent passes a new audioUrl (e.g. different message).
   useEffect(() => {
-    setResolvedUrl(audioUrl);
+    setResolvedUrl(normalizeMediaUrl(audioUrl));
     audioRetried.current = false;
   }, [audioUrl]);
 

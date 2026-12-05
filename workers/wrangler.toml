@@ -1,0 +1,14 @@
+name = "tingletap-cron-worker"
+main = "cron-worker.js"
+compatibility_date = "2025-03-01"
+
+[triggers]
+crons = ["*/15 * * * *", "0 * * * *"]
+
+[[r2_buckets]]
+binding = "R2_PUBLIC"
+bucket_name = "tingletap-public"
+
+[[r2_buckets]]
+binding = "R2_PRIVATE"
+bucket_name = "tingletap-private"

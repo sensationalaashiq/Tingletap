@@ -62,12 +62,12 @@ const USERS_PER_PAGE = 20;
 // this server-side function, which independently re-verifies the caller's staff role
 // before writing — defense in depth on top of Firestore rules, so a rules mistake alone
 // can no longer let a non-staff user perform moderation actions from devtools.
-// See netlify/functions/moderationAction.js.
+// See functions/api/moderationAction.js.
 async function callModerationAction(payload) {
   const currentUser = auth.currentUser;
   if (!currentUser) throw new Error('Not authenticated');
   const token = await currentUser.getIdToken();
-  const res = await fetch('/.netlify/functions/moderationAction', {
+  const res = await fetch('/api/moderationAction', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(payload),

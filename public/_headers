@@ -1,11 +1,8 @@
 ## ══════════════════════════════════════════════════════════════════════════
-## TingleTap — Cloudflare Pages / Generic CDN Headers
-## Compatible with: Cloudflare Pages, Vercel, GitHub Pages (via CF proxy),
-##                  any host that supports _headers file convention.
-## Netlify uses netlify.toml [[headers]] — this file is a portable fallback.
+## TingleTap — Cloudflare Pages Security, Caching & CSP Headers
 ## ══════════════════════════════════════════════════════════════════════════
 
-## ── ALL ROUTES: Security + Performance ─────────────────────────────────────
+## ── ALL ROUTES: Security + CSP + Performance ───────────────────────────────
 /*
   X-Frame-Options: SAMEORIGIN
   X-XSS-Protection: 1; mode=block
@@ -14,6 +11,7 @@
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.hcaptcha.com https://hcaptcha.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com https://api.abstractapi.com https://api.giphy.com https://www.youtube.com https://uguu.se https://*.uguu.se https://*.r2.dev wss:; frame-src https://hcaptcha.com https://js.hcaptcha.com https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com; object-src 'none'; base-uri 'self';
   Vary: Accept-Language
   Content-Language: en-IN, en, hi
   X-DNS-Prefetch-Control: on
@@ -31,7 +29,6 @@
   Pragma: no-cache
 
 ## ── VITE HASHED ASSETS (JS/CSS): Immutable 1 year ─────────────────────────
-## Vite appends a content hash (e.g. main-Bq8iEtkE.js) — safe to cache forever
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -80,7 +77,7 @@
   Cache-Control: public, max-age=86400
   Content-Type: text/plain; charset=utf-8
 
-## ── NETLIFY FUNCTIONS / API: Never cache ──────────────────────────────────
-/.netlify/functions/*
-  Cache-Control: no-cache, no-store, must-revalidate
+## ── CLOUDFLARE PAGES FUNCTIONS API: Never cache ────────────────────────────
+/api/*
+  Cache-Control: no-store, no-cache, must-revalidate
   Pragma: no-cache

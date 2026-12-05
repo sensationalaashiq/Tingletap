@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useLivePhotoURL, useLiveAvatarMeta } from '../utils/liveUsernames';
 import { getDefaultAvatarUrl, isRealAvatarUpload } from '../utils/roleUtils';
-import { extractR2Key } from '../services/r2StorageService';
+import { extractR2Key, normalizeMediaUrl } from '../services/r2StorageService';
 
 /**
  * LiveAvatarImg — the single source of truth for "what avatar do we show
@@ -41,10 +41,12 @@ export default function LiveAvatarImg({
   const resolvedIsGuest = Boolean(isGuest || liveMeta.isGuest);
   const resolvedGender = gender || liveMeta.gender;
 
-  const baseSrc = isRealAvatarUpload(livePhoto)
-    ? livePhoto
-    : isRealAvatarUpload(fallbackPhotoURL)
-      ? fallbackPhotoURL
+  const normalizedLive = normalizeMediaUrl(livePhoto);
+  const normalizedFallback = normalizeMediaUrl(fallbackPhotoURL);
+  const baseSrc = isRealAvatarUpload(normalizedLive)
+    ? normalizedLive
+    : isRealAvatarUpload(normalizedFallback)
+      ? normalizedFallback
       : getDefaultAvatarUrl(uid, resolvedGender, resolvedIsGuest);
 
   const [displaySrc, setDisplaySrc] = useState(baseSrc);

@@ -200,7 +200,7 @@ const ContactPage = () => {
     const subjectObj = SUBJECTS.find(s => s.value === form.subject);
     const subjectLabel = subjectObj?.label || form.subject || 'General Inquiry';
     try {
-      const res = await fetch('/.netlify/functions/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name, email: form.email, subject: subjectLabel, message: form.message, route: form.route }),

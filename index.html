@@ -14,10 +14,10 @@
          for real users who execute JS.
 
          For social-media bots (WhatsApp, Telegram, Facebook, Twitter/X,
-         Discord, LinkedIn, Slack) that do NOT execute JS, the Netlify Edge
-         Function `seo-bot-meta` intercepts the request first, swaps in the
-         path-specific title/description/url, and returns the modified HTML so
-         bots see the correct card for every public page.
+         Discord, LinkedIn, Slack) that do NOT execute JS, the Cloudflare Pages
+         Middleware (`functions/_middleware.js`) intercepts the request first,
+         swaps in the path-specific title/description/url, and returns the
+         modified HTML so bots see the correct card for every public page.
 
          These static values are the site-level landing-page defaults — correct
          for the root URL ("/") and a safe fallback for any unrecognised path.

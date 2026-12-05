@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { extractR2Key, isPublicR2Url } from '../services/r2StorageService';
+import { extractR2Key, isPublicR2Url, normalizeMediaUrl } from '../services/r2StorageService';
 import './PremiumImageMessage.css';
 
 /* ── Fullscreen Image Modal ── */
@@ -71,13 +71,13 @@ const PremiumImageMessage = React.memo(({ imageUrl, imageFileName, compact = fal
   const [state, setState] = useState('hidden');
   const [showModal, setShowModal] = useState(false);
   const [isEntering, setIsEntering] = useState(false);
-  const [resolvedUrl, setResolvedUrl] = useState(imageUrl);
+  const [resolvedUrl, setResolvedUrl] = useState(() => normalizeMediaUrl(imageUrl));
   const imgRetried = useRef(false);
   const rootRef = useRef(null);
 
   // Keep resolvedUrl in sync if the parent passes a fresh imageUrl (e.g. after refresh)
   useEffect(() => {
-    setResolvedUrl(imageUrl);
+    setResolvedUrl(normalizeMediaUrl(imageUrl));
     imgRetried.current = false;
   }, [imageUrl]);
 
@@ -85,7 +85,7 @@ const PremiumImageMessage = React.memo(({ imageUrl, imageFileName, compact = fal
    * Signed-URL expiry recovery.
    * When an R2 signed URL expires (7-day max), the <img> 403s and onError fires.
    * We extract the key from the URL path (still present after expiry) and call
-   * the getMediaUrl Netlify function to get a fresh 1-hour signed URL.
+   * the getMediaUrl Cloudflare Pages function to get a fresh 1-hour signed URL.
    */
   const handleImgError = useCallback((e) => {
     if (imgRetried.current) {

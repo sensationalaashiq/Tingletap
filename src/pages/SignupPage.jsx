@@ -284,9 +284,9 @@ const SignupPage = () => {
         throw new Error('Failed to create user profile. Please try again.');
       }
       pt.success('Account created successfully! Welcome to TingleTap!');
-      // Send branded email verification link via Brevo (Netlify Function)
+      // Send branded email verification link via Brevo (Cloudflare Pages Function)
       user.getIdToken().then(idToken => {
-        fetch('/.netlify/functions/sendVerification', {
+        fetch('/api/sendVerification', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ email: formData.email, userName: formData.fullName, idToken }),

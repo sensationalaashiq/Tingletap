@@ -37,7 +37,7 @@ const ForgotPasswordPage = () => {
 
     setSending(true);
     try {
-      const resp = await fetch('/.netlify/functions/sendPasswordReset', {
+      const resp = await fetch('/api/sendPasswordReset', {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ email: email.trim(), userName: null }),

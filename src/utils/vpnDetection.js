@@ -1,7 +1,7 @@
 // src/utils/vpnDetection.js
 // Client-side VPN/Proxy/Tor/Datacenter detection.
 // API key NEVER touches the client — all Abstract API calls go through the
-// Netlify Function proxy at /.netlify/functions/vpn-check.
+// Cloudflare Pages Function proxy at /api/vpn-check.
 
 import { SECURITY_CONFIG, isWhitelistedIP, isWhitelistedCountry } from '../config/security.js';
 
@@ -49,9 +49,9 @@ function getBrowserInfo() {
   return { browser, deviceType, userAgent: ua, platform: navigator.platform || 'Unknown' };
 }
 
-// ─── Server-side check (Netlify Function proxy) ──────────────────────────────
+// ─── Server-side check (Cloudflare Pages Function proxy) ──────────────────────
 async function callVPNServer(ip, userContext = null) {
-  const fnBase = '/.netlify/functions/vpn-check';
+  const fnBase = '/api/vpn-check';
 
   try {
     let resp;
@@ -75,7 +75,7 @@ async function callVPNServer(ip, userContext = null) {
     return await resp.json();
 
   } catch (err) {
-    // Netlify Function unavailable in dev / network error — fail open
+    // Server proxy unavailable in dev / network error — fail open
     console.warn('[VPNCheck] Server proxy unavailable:', err.message);
     return { allowed: true, blocked: false, _error: 'api_unavailable' };
   }
@@ -140,11 +140,6 @@ export const checkUserVPN = async (userContext = null) => {
 
     if (isDevOrPreview) {
       return { allowed: true, reason: 'Dev/Preview environment bypass' };
-    }
-
-    // Admin bypass (dev only)
-    if (SECURITY_CONFIG.ADMIN_BYPASS.enabled && localStorage.getItem('vpn_bypass') === 'true') {
-      return { allowed: true, reason: 'Admin bypass' };
     }
 
     // Detection globally disabled
